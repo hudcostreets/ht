@@ -62,9 +62,12 @@ pnpm run lint     # Run linter
 - Don't try to use `open` to directly open a browser.
 - Don't try to take screenshots directly - use a headless browser.
 
+## Dev Server
+- Dev server runs on port **3173** (configured in `vite.config.ts`).
+
 ## Taking Screenshots
 - Use `node take-screenshots.mjs <minute1> <minute2> ...` to capture specific minutes
-- Assumes dev server is already running at localhost:5173
+- Assumes dev server is already running at localhost:3173
 - Screenshots are saved to `tmp/XX.png` where XX is the minute
 
 ## Key Files
