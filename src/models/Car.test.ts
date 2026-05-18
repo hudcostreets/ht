@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { Tunnel } from './Tunnel'
-import { HOLLAND_TUNNEL_CONFIG } from './TunnelConfigs'
+import { TEST_CONFIG as HOLLAND_TUNNEL_CONFIG } from './__tests__/fixture'
 
 describe('Car merging behavior', () => {
   it('should position merging R lane cars correctly between L lane cars', () => {

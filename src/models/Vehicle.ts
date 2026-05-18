@@ -1,4 +1,3 @@
-import { LAYOUT } from "./Constants"
 import { Lane, LaneId } from "./Lane"
 import { TimePoint, TimeVal } from "./TimeVal"
 import { field, Pos, PartialPos, SpawnQueue } from "./types"
@@ -26,7 +25,6 @@ export abstract class Vehicle {
   public spawnQueue?: SpawnQueue
   protected __points?: Points
   protected _normalized?: boolean
-  protected _lastViewportWidth?: number
 
   constructor({ tunnel, laneId, id, spawnMin, spawnQueue, points, }: Props) {
     this.tunnel = tunnel
@@ -50,17 +48,9 @@ export abstract class Vehicle {
   }
 
   points(): Points {
-    // Check if viewport has changed (affects fade distance)
-    const currentWidth = typeof window !== 'undefined' ? window.innerWidth : 0
-    if (this._lastViewportWidth !== undefined && this._lastViewportWidth !== currentWidth) {
-      // Viewport changed, invalidate cache
-      this._pos = undefined
-      this._normalized = false
-      this.__points = undefined
-    }
-    this._lastViewportWidth = currentWidth
-
-    // Return cached points if already normalized
+    // Return cached points if already normalized. Config is captured at
+    // construction, so cache never needs invalidation; the component
+    // rebuilds the whole Tunnels graph on viewport change.
     if (this._normalized && this.__points) {
       return this.__points
     }
@@ -138,7 +128,7 @@ export abstract class Vehicle {
   }
 
   get fadeDist(): number {
-    return LAYOUT.FADE_DISTANCE_PX
+    return this.config.fadeDistPx
   }
 
   get fadeMins(): number {
@@ -147,12 +137,8 @@ export abstract class Vehicle {
   }
 
   get pos(): TimeVal<Pos> {
-    // Check if viewport has changed by calling points() first
-    // This will trigger cache invalidation if needed
-    const points = this.points()
-
     if (this._pos === undefined) {
-      this._pos = new TimeVal(points, field, this.period)
+      this._pos = new TimeVal(this.points(), field, this.period)
     }
     return this._pos
   }

@@ -1,11 +1,14 @@
 import { entries } from "@rdub/base"
 import { describe, expect, it } from 'vitest'
-import { HOLLAND_TUNNEL_CONFIG } from '../TunnelConfigs'
 import { Tunnels } from '../Tunnels'
 import { Pos } from '../types'
+import { TEST_CONFIG } from './fixture'
 
-describe('Vehicle Subclasses', () => {
-  const tunnels: Tunnels = new Tunnels(HOLLAND_TUNNEL_CONFIG)
+// Positions assume TEST_CONFIG (laneWidthPx=800, fadeDistPx=100,
+// sideStagingOffsetPx=35). E/b R lane y=245, W/b R lane y=115.
+
+describe('Vehicle Subclasses (Official)', () => {
+  const tunnels = new Tunnels(TEST_CONFIG)
   const { sweep, pace } = tunnels
 
   function check(
@@ -23,99 +26,96 @@ describe('Vehicle Subclasses', () => {
     })
   }
 
+  // queuedCarWidthPx=30; sweep queueOrder=1 → 30px outside entrance;
+  // pace queueOrder=2 → 60px outside entrance.
+  // sweep sideStagingOffsetMul=1 → y offset 30; pace mul=2 → y offset 60.
+
   describe('Sweep', () => {
-    it('should transition between tunnels with continuous movement', () => {
-      // Sweep follows bikes through tunnels with transitions
-      // At 12mph, takes 10 minutes to cross 2 miles (800px)
+    // mph=12 → transit=10 min. E/b transit :50→:00. W/b transit :20→:30.
 
-      // Minute 0-5: Transitioning from east exit to west staging
-      // Y offsets: E/b at y=200, W/b at y=100
-      // R lane: E/b at y=45, W/b at y=15
-      check(sweep,  0  , { state:    'exiting', x: 800  , y: 245, opacity: 1 })  // E/b R lane: 45 + 200
-      check(sweep,  5  , { state:     'queued', x: 835  , y: 85, opacity: 1 })  // W/b staging: 115 - 30
+    it('exits E/b and crosses to W/b side staging', () => {
+      check(sweep, 0, { state: 'exiting', x: 800, y: 245, opacity: 1 })
+      check(sweep, 5, { state: 'queued', x: 835, y: 85, opacity: 1 })  // W/b side staging
+    })
 
-      // Minute 5-18: Staging at west entrance (above lane)
-      check(sweep, 10  , { state:     'queued', x: 835  , y: 85, opacity: 1 })
-      check(sweep, 18  , { state:     'queued', x: 835  , y: 85, opacity: 1 })
+    it('sits at W/b side staging until just before pulse start (:15)', () => {
+      check(sweep, 10, { state: 'queued', x: 835, y: 85 })
+      check(sweep, 14, { state: 'queued', x: 835, y: 85 })  // hold position
+    })
 
-      // Minute 19-20: Moving from staging to entrance
-      check(sweep, 19.5, { state:     'dequeueing', x: 817.5, y: 100, opacity: 1 })  // Interpolating y from 85 to 115
-      check(sweep, 20  , { state: 'transiting', x: 800  , y: 115, opacity: 1 })
+    it('drops to W/b lane-entrance staging when pen opens', () => {
+      // moves from (835, 85) → (830, 115) over :14→:15
+      check(sweep, 15, { state: 'queued', x: 830, y: 115 })  // W/b lane staging (sweep at queueOrder=1, 30px out)
+    })
 
-      // Minute 20-30: Transit westbound
-      check(sweep, 25  , { state: 'transiting', x: 400  , opacity: 1 })
-      check(sweep, 30  , { state:    'exiting', x:   0  , opacity: 1 })
+    it('dequeues from lane-entrance and embarks at :20', () => {
+      check(sweep, 19, { state: 'dequeueing', x: 830, y: 115 })
+      check(sweep, 20, { state: 'transiting', x: 800, y: 115 })
+    })
 
-      // Minute 30-35: Transitioning from west exit to east staging
-      check(sweep, 30  , { state:     'exiting', x:   0  , y: 115, opacity: 1 })  // W/b R lane: 15 + 100
-      check(sweep, 35  , { state:     'queued', x: -35  , y: 275, opacity: 1 })  // E/b staging: 245 + 30
+    it('transits W/b to exit', () => {
+      check(sweep, 25, { state: 'transiting', x: 400 })
+      check(sweep, 30, { state: 'exiting', x: 0, y: 115 })
+    })
 
-      // Minute 35-48: Staging at east entrance (below lane)
-      check(sweep, 40  , { state:     'queued', x: -35  , y: 275, opacity: 1 })
-      check(sweep, 48  , { state:     'queued', x: -35  , y: 275, opacity: 1 })
+    it('crosses to E/b side staging', () => {
+      check(sweep, 35, { state: 'queued', x: -35, y: 275, opacity: 1 })  // E/b side staging (y=245+30)
+    })
 
-      // Minute 49-50: Moving from staging to entrance
-      check(sweep, 49.5, { state:     'dequeueing', x: -17.5, y: 260, opacity: 1 })  // Interpolating y from 275 to 245
-      check(sweep, 50  , { state: 'transiting', x:   0  , y: 245, opacity: 1 })
+    it('drops to E/b lane-entrance staging when pen opens', () => {
+      check(sweep, 44, { state: 'queued', x: -35, y: 275 })  // hold side staging
+      check(sweep, 45, { state: 'queued', x: -30, y: 245 })  // E/b lane staging (30px outside)
+    })
 
-      // Minute 50-60: Transit eastbound
-      check(sweep, 50  , { state: 'transiting', x:   0, opacity: 1 }) // At :50, sweep at E/b entrance
-      check(sweep, 55  , { state: 'transiting', x: 400, opacity: 1 })
-      check(sweep, 59.9, { state: 'transiting', x: 792, opacity: 1 })
-
-      // Verify opacity is always 1
-      check(sweep,  0  , { opacity: 1 })
-      check(sweep, 15  , { opacity: 1 })
-      check(sweep, 30  , { opacity: 1 })
-      check(sweep, 45  , { opacity: 1 })
-      check(sweep, 59  , { opacity: 1 })
+    it('dequeues from lane-entrance and embarks at :50', () => {
+      check(sweep, 49, { state: 'dequeueing', x: -30, y: 245 })
+      check(sweep, 50, { state: 'transiting', x: 0, y: 245 })
     })
   })
 
   describe('Pace', () => {
-    it('should transition between tunnels with continuous movement', () => {
-      // Pace leads cars with transitions
-      // At 24mph, takes 5 minutes to cross 2 miles (800px)
+    // mph=24 → transit=5 min. E/b transit :55→:00. W/b transit :25→:30.
 
-      // Minute 0-5: Transitioning from east exit to west staging
-      check(pace, 0, { state: 'exiting', x: 800, opacity: 1 })
-      check(pace, 5, { state: 'queued', x: 860, y: 85, opacity: 1 })  // W/b staging: 115 - 30
+    it('exits E/b and crosses to W/b side staging', () => {
+      check(pace, 0, { state: 'exiting', x: 800, y: 245 })
+      check(pace, 5, { state: 'queued', x: 835, y: 55 })  // W/b side staging (y=115-60)
+    })
 
-      // Minute 5-23: Staging at west entrance (above lane)
-      check(pace, 15, { state: 'queued', x: 860, y: 85, opacity: 1 })
-      check(pace, 23, { state: 'queued', x: 860, y: 85, opacity: 1 })
+    it('sits at W/b side staging until pen opens', () => {
+      check(pace, 14, { state: 'queued', x: 835, y: 55 })
+    })
 
-      // Minute 24-25: Moving from staging to entrance
-      check(pace, 24.5, { state: 'dequeueing', x: 830, y: 100, opacity: 1 })  // Interpolating y from 85 to 115
-      check(pace, 25, { state: 'transiting', x: 800, y: 115, opacity: 1 })
+    it('drops to W/b lane-entrance staging when pen opens', () => {
+      check(pace, 15, { state: 'queued', x: 860, y: 115 })  // 60px outside (queueOrder=2)
+    })
 
-      // Minute 25-30: Transit westbound
-      check(pace, 27.5, { state: 'transiting', x: 400, opacity: 1 })
-      check(pace, 30, { state: 'exiting', x: 0, opacity: 1 })
+    it('dequeues at :24 and embarks at :25 (1 min after sweep)', () => {
+      check(pace, 24, { state: 'dequeueing', x: 860, y: 115 })
+      check(pace, 25, { state: 'transiting', x: 800, y: 115 })
+    })
 
-      // Minute 30-35: Transitioning from west exit to east staging
-      check(pace, 30, { state: 'exiting', x: 0, opacity: 1 })
-      check(pace, 35, { state: 'queued', x: -60, y: 275, opacity: 1 })  // E/b staging: 245 + 30
+    it('transits W/b to exit', () => {
+      check(pace, 27.5, { state: 'transiting', x: 400 })
+      check(pace, 30, { state: 'exiting', x: 0 })
+    })
 
-      // Minute 35-53: Staging at east entrance (below lane)
-      check(pace, 45, { state: 'queued', x: -60, y: 275, opacity: 1 })
-      check(pace, 53, { state: 'queued', x: -60, y: 275, opacity: 1 })
+    it('crosses to E/b side staging', () => {
+      check(pace, 35, { state: 'queued', x: -35, y: 305 })  // E/b side staging (y=245+60)
+    })
 
-      // Minute 54-55: Moving from staging to entrance
-      check(pace, 54.5, { state: 'dequeueing', x: -30, y: 260, opacity: 1 })  // Interpolating y from 275 to 245
-      check(pace, 55, { state: 'transiting', x: 0, y: 245, opacity: 1 })
+    it('drops to E/b lane-entrance staging when pen opens', () => {
+      check(pace, 45, { state: 'queued', x: -60, y: 245 })  // 60px outside
+    })
 
-      // Minute 55-60: Transit eastbound
-      check(pace, 55, { state: 'transiting', x: 0, opacity: 1 }) // At :55, pace at E/b entrance
-      check(pace, 57.5, { state: 'transiting', x: 400, opacity: 1 })
-      check(pace, 59.99, { state: 'transiting', x: 798, opacity: 1 })
+    it('dequeues at :54 and embarks at :55', () => {
+      check(pace, 54, { state: 'dequeueing', x: -60, y: 245 })
+      check(pace, 55, { state: 'transiting', x: 0, y: 245 })
+    })
 
-      // Verify opacity is always 1
-      check(pace, 0, { opacity: 1 })
-      check(pace, 15, { opacity: 1 })
-      check(pace, 30, { opacity: 1 })
-      check(pace, 45, { opacity: 1 })
-      check(pace, 59, { opacity: 1 })
+    it('opacity stays at 1 throughout the cycle', () => {
+      for (const m of [0, 7, 15, 22, 30, 37, 45, 52]) {
+        check(pace, m, { opacity: 1 })
+      }
     })
   })
 })

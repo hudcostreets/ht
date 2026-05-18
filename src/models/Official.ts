@@ -53,19 +53,11 @@ export class Official extends Vehicle {
   }
 
   get _points(): PartialPoints {
-    const currentWidth = typeof window !== 'undefined' ? window.innerWidth : 0
-    if (this._lastViewportWidth !== undefined && this._lastViewportWidth !== currentWidth) {
-      this._pos = undefined
-      this._normalized = false
-      this.__points = undefined
-    }
-    this._lastViewportWidth = currentWidth
-
     const { eb, wb, transitingMins, startMin, queueOrder, sideStagingOffsetMul } = this
-    const { officialResetMins, queuedCarWidthPx } = eb.config
+    const { officialResetMins, queuedCarWidthPx, sideStagingOffsetPx } = eb.config
 
     const verticalOffset = LAYOUT.STAGING_VERTICAL_OFFSET * sideStagingOffsetMul
-    const sideXOffset = LAYOUT.SWEEP_STAGING_OFFSET
+    const sideXOffset = sideStagingOffsetPx
     const laneXOffset = queuedCarWidthPx * queueOrder
 
     // Off-lane staging (used while the OTHER tunnel is in its bike pulse).

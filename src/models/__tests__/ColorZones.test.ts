@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Tunnel } from '../Tunnel'
-import { HOLLAND_TUNNEL_CONFIG } from '../TunnelConfigs'
+import { TEST_CONFIG as HOLLAND_TUNNEL_CONFIG } from './fixture'
 
 describe('Color Zones', () => {
   const eb = new Tunnel(HOLLAND_TUNNEL_CONFIG.eb)

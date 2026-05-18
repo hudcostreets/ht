@@ -21,12 +21,15 @@ const StaticCommon = {
   queuedCarWidthPx: 30,   // Queued car spacing
 }
 
-// Function to get common config with current layout values
+// Function to get common config with current layout values. All values
+// read from `LAYOUT` (which depends on `window.innerWidth`) are captured here
+// at config-build time so the model itself never touches the DOM.
 const getCommon = () => ({
   ...StaticCommon,
-  // Dynamic layout values
   laneWidthPx: LAYOUT.TUNNEL_WIDTH,
   laneHeightPx: LAYOUT.LANE_HEIGHT,
+  fadeDistPx: LAYOUT.FADE_DISTANCE_PX,
+  sideStagingOffsetPx: LAYOUT.SWEEP_STAGING_OFFSET,
 })
 
 // Function to generate config with current layout values

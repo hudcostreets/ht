@@ -79,8 +79,8 @@ export class Bike extends Vehicle {
   }
 
   get pxPerMile(): number {
-    const { lengthMi } = this.config
-    return LAYOUT.TUNNEL_WIDTH / lengthMi
+    const { lengthMi, laneWidthPx } = this.config
+    return laneWidthPx / lengthMi
   }
 
   get downMph(): number {
@@ -94,7 +94,7 @@ export class Bike extends Vehicle {
   }
 
   get halfWPx(): number {
-    return LAYOUT.TUNNEL_WIDTH / 2
+    return this.config.laneWidthPx / 2
   }
 
   get downMins(): number {

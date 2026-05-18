@@ -42,6 +42,8 @@ export interface TunnelConfig {
   y: number  // Y offset for this tunnel in the visualization
   pen: Pen  // Relative to R Lane entrance
   queuedCarWidthPx: number
+  fadeDistPx: number
+  sideStagingOffsetPx: number  // How far outside the entrance sweep/pace sit at off-lane staging
 }
 
 export type Cars = {

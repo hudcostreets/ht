@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { Tunnel } from './Tunnel'
-import { HOLLAND_TUNNEL_CONFIG } from './TunnelConfigs'
+import { TEST_CONFIG as HOLLAND_TUNNEL_CONFIG } from './__tests__/fixture'
 
 describe('Car mobile width issues', () => {
   it('should not have duplicate points for R car :10 on mobile', () => {
