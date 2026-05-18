@@ -46,18 +46,15 @@ export const LAYOUT = {
   BIKE_SPACING_Y: 15,
   BIKE_PEN_MARGIN: 10,
 
-  // Vehicle staging offsets - responsive
+  // Vehicle staging x-offset (how far outside the tunnel entrance sweep/pace
+  // sit when they're in *side* staging — i.e. while the other tunnel is in
+  // its bike pulse). Smaller on narrow viewports so they stay on-screen.
   get SWEEP_STAGING_OFFSET() {
-    // Sweep stages closer on narrow screens to stay visible
     if (typeof window === 'undefined') return 35
     const vw = window.innerWidth
-    if (vw <= 500) return 20   // Closer on narrow screens but with some clearance
-    if (vw < 768) return 25    // Medium distance on small screens
-    return 35                   // Farther on desktop for better separation
-  },
-  get PACE_STAGING_OFFSET() {
-    // Pace stages at same X as Sweep, but vertically offset
-    return this.SWEEP_STAGING_OFFSET
+    if (vw <= 500) return 20
+    if (vw < 768) return 25
+    return 35
   },
   STAGING_VERTICAL_OFFSET: 30,
 

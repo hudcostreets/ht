@@ -1,12 +1,10 @@
-import { Pace } from './Pace'
-import { Sweep } from './Sweep'
+import { Official } from './Official'
 import { Tunnel, type TunnelConfig } from './Tunnel'
 import { Direction, State } from './types'
 import { XY } from "./XY"
 
 export type SupportProps = {
   mph: number
-  stagingOffset: number
 }
 
 export interface TunnelsConfig {
@@ -27,25 +25,28 @@ export type VehicleI<Metadata = any> = {
 export class Tunnels {
   public eb: Tunnel
   public wb: Tunnel
-  public sweep: Sweep
-  public pace: Pace
+  public sweep: Official
+  public pace: Official
 
   constructor(config: TunnelsConfig) {
     this.eb = new Tunnel(config.eb)
     this.wb = new Tunnel(config.wb)
     const { eb, wb } = this
-    const { sweep, pace } = config
-    this.sweep = new Sweep({
-      eb,
-      wb,
-      mph: sweep.mph,
-      stagingOffset: sweep.stagingOffset
+    this.sweep = new Official({
+      eb, wb,
+      role: 'sweep',
+      mph: config.sweep.mph,
+      startMin: eb.config.sweepStartMin,
+      queueOrder: 1,
+      sideStagingOffsetMul: 1,
     })
-    this.pace = new Pace({
-      eb,
-      wb,
-      mph: pace.mph,
-      stagingOffset: pace.stagingOffset
+    this.pace = new Official({
+      eb, wb,
+      role: 'pace',
+      mph: config.pace.mph,
+      startMin: eb.config.paceStartMin,
+      queueOrder: 2,
+      sideStagingOffsetMul: 2,
     })
   }
 

@@ -61,15 +61,8 @@ export const getHollandTunnelConfig = (): TunnelsConfig => ({
     ...getCommon(),
   },
 
-  sweep: {
-    mph: 12,
-    stagingOffset: LAYOUT.SWEEP_STAGING_OFFSET
-  },
-
-  pace: {
-    mph: StaticCommon.carMph,
-    stagingOffset: LAYOUT.PACE_STAGING_OFFSET
-  }
+  sweep: { mph: 12 },
+  pace: { mph: StaticCommon.carMph },
 })
 
 // Default configuration for Holland Tunnel (for backwards compatibility)
