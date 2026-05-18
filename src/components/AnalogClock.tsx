@@ -50,36 +50,36 @@ export function AnalogClock({ minute, size = 80, x = 0, y = 0, embedded = false 
         cx="40"
         cy="40"
         r="38"
-        fill="white"
-        stroke="#333"
+        fill="var(--bg-surface)"
+        stroke="var(--text-secondary)"
         strokeWidth="2"
       />
 
       {/* Green slice for E/b bikes (45-48) */}
       <path
         d={createArcPath(45, 48, 0, 36)}
-        fill="#4caf50"
+        fill="var(--green-rect)"
         opacity="0.3"
       />
 
       {/* Red slice for E/b DMZ (48-50) */}
       <path
         d={createArcPath(48, 50, 0, 36)}
-        fill="#f44336"
+        fill="var(--red-rect)"
         opacity="0.3"
       />
 
       {/* Green slice for W/b bikes (15-18) */}
       <path
         d={createArcPath(15, 18, 0, 36)}
-        fill="#4caf50"
+        fill="var(--green-rect)"
         opacity="0.3"
       />
 
       {/* Red slice for W/b DMZ (18-20) */}
       <path
         d={createArcPath(18, 20, 0, 36)}
-        fill="#f44336"
+        fill="var(--red-rect)"
         opacity="0.3"
       />
 
@@ -99,17 +99,17 @@ export function AnalogClock({ minute, size = 80, x = 0, y = 0, embedded = false 
             y1={y1}
             x2={x2}
             y2={y2}
-            stroke="#333"
+            stroke="var(--text)"
             strokeWidth={isMainHour ? 2 : 1}
           />
         )
       })}
 
       {/* Numbers */}
-      <text x="40" y="15" textAnchor="middle" fontSize="12" fontWeight="bold">12</text>
-      <text x="65" y="43" textAnchor="middle" fontSize="12" fontWeight="bold">3</text>
-      <text x="40" y="70" textAnchor="middle" fontSize="12" fontWeight="bold">6</text>
-      <text x="15" y="43" textAnchor="middle" fontSize="12" fontWeight="bold">9</text>
+      <text x="40" y="15" textAnchor="middle" fontSize="12" fontWeight="bold" fill="var(--text)">12</text>
+      <text x="65" y="43" textAnchor="middle" fontSize="12" fontWeight="bold" fill="var(--text)">3</text>
+      <text x="40" y="70" textAnchor="middle" fontSize="12" fontWeight="bold" fill="var(--text)">6</text>
+      <text x="15" y="43" textAnchor="middle" fontSize="12" fontWeight="bold" fill="var(--text)">9</text>
 
       {/* Hour hand (fixed at 12) */}
       <line
@@ -117,7 +117,7 @@ export function AnalogClock({ minute, size = 80, x = 0, y = 0, embedded = false 
         y1="40"
         x2="40"
         y2="20"
-        stroke="#333"
+        stroke="var(--text)"
         strokeWidth="4"
         strokeLinecap="round"
       />
@@ -128,7 +128,7 @@ export function AnalogClock({ minute, size = 80, x = 0, y = 0, embedded = false 
         y1="40"
         x2={40 + 25 * Math.cos(minuteAngle * Math.PI / 180)}
         y2={40 + 25 * Math.sin(minuteAngle * Math.PI / 180)}
-        stroke="#007bff"
+        stroke="var(--link)"
         strokeWidth="3"
         strokeLinecap="round"
         animate={{ rotate: 0 }}
@@ -136,7 +136,7 @@ export function AnalogClock({ minute, size = 80, x = 0, y = 0, embedded = false 
       />
 
       {/* Center dot */}
-      <circle cx="40" cy="40" r="3" fill="#333" />
+      <circle cx="40" cy="40" r="3" fill="var(--text)" />
     </>
   )
 

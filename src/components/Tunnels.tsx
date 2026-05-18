@@ -343,20 +343,20 @@ export function Tunnels() {
         <h1 style={{
           margin: '0 0 5px 0',
           textAlign: 'left',
-          color: '#000',      // $text-color from SCSS
-          fontSize: '1.8rem'  // Original size from .header h1
+          color: 'var(--text)',
+          fontSize: '1.8rem',
         }}>The Holland Tunnel should have a bike lane</h1>
         <h2 style={{
           margin: '0',
-          fontSize: '1.2rem',         // Original size from .header h2
-          fontWeight: 'normal',       // Original weight from .header h2
-          color: '#333',              // $text-secondary from SCSS
+          fontSize: '1.2rem',
+          fontWeight: 'normal',
+          color: 'var(--text-secondary)',
           textAlign: 'left',
-          display: 'inline-block',    // Make width fit content
-          position: 'relative',       // Create stacking context
-          zIndex: 10,                 // Appear above SVG
-          backgroundColor: '#f5f5f5', // Match page background to ensure readability
-          paddingRight: '10px'        // Small padding for visual breathing room
+          display: 'inline-block',
+          position: 'relative',
+          zIndex: 10,
+          backgroundColor: 'var(--bg)',
+          paddingRight: '10px',
         }}>(for 10mins per hour)</h2>
         <div className="tunnel-visualization-svg" style={{
           position: 'relative',  // Add relative positioning for absolute children
@@ -442,7 +442,7 @@ export function Tunnels() {
                       fontWeight="bold"
                       textAnchor="middle"
                       dominantBaseline="middle"  // Vertically center the text
-                      fill="#333"
+                      fill="var(--text-secondary)"
                       opacity="0.6"
                       style={{ userSelect: 'none' }}
                     >
@@ -458,7 +458,7 @@ export function Tunnels() {
                     fontWeight="bold"
                     textAnchor="end"
                     dominantBaseline="middle"  // Vertically center the text
-                    fill="#333"
+                    fill="var(--text-secondary)"
                     style={{ userSelect: 'none' }}
                   >
                     :{showDecimal
@@ -509,27 +509,27 @@ export function Tunnels() {
                     return (
                       <>
                         <g transform={`translate(${legendX}, ${legendY})`}>
-                          <text x="0" y="0" fontSize="14" fontWeight="bold" style={{ userSelect: 'none' }}>Legend</text>
+                          <text x="0" y="0" fontSize="14" fontWeight="bold" fill="var(--text)" style={{ userSelect: 'none' }}>Legend</text>
 
                           {/* Green rect - bike space */}
-                          <rect x="0" y="10" width="20" height="10" fill="#4caf50" opacity="0.3" />
-                          <text x="25" y="19" fontSize="12" style={{ userSelect: 'none' }}>Bike space</text>
+                          <rect x="0" y="10" width="20" height="10" fill="var(--green-rect)" opacity="0.3" />
+                          <text x="25" y="19" fontSize="12" fill="var(--text)" style={{ userSelect: 'none' }}>Bike space</text>
 
                           {/* Red rect - buffer */}
-                          <rect x="0" y="25" width="20" height="10" fill="#f44336" opacity="0.3" />
-                          <text x="25" y="34" fontSize="12" style={{ userSelect: 'none' }}>Buffer</text>
+                          <rect x="0" y="25" width="20" height="10" fill="var(--red-rect)" opacity="0.3" />
+                          <text x="25" y="34" fontSize="12" fill="var(--text)" style={{ userSelect: 'none' }}>Buffer</text>
 
                           {/* Grey rect - car space */}
-                          <rect x="0" y="40" width="20" height="10" fill="#666" />
-                          <text x="25" y="49" fontSize="12" style={{ userSelect: 'none' }}>Car space</text>
+                          <rect x="0" y="40" width="20" height="10" fill="var(--lane-bg)" />
+                          <text x="25" y="49" fontSize="12" fill="var(--text)" style={{ userSelect: 'none' }}>Car space</text>
 
                           {/* Sweep icon */}
                           <text x="10" y="65" fontSize="16" textAnchor="middle" style={{ userSelect: 'none' }}>🚐</text>
-                          <text x="25" y="65" fontSize="12" style={{ userSelect: 'none' }}>"Sweep" clears stragglers</text>
+                          <text x="25" y="65" fontSize="12" fill="var(--text)" style={{ userSelect: 'none' }}>"Sweep" clears stragglers</text>
 
                           {/* Pace icon */}
                           <text x="10" y="82" fontSize="16" textAnchor="middle" style={{ userSelect: 'none' }}>🚓</text>
-                          <text x="25" y="82" fontSize="12" style={{ userSelect: 'none' }}>"Pace car" reopens 🚗 lane</text>
+                          <text x="25" y="82" fontSize="12" fill="var(--text)" style={{ userSelect: 'none' }}>"Pace car" reopens 🚗 lane</text>
                         </g>
 
                         {/* Settings gear icon */}
@@ -573,15 +573,15 @@ export function Tunnels() {
                                   cx="0"
                                   cy="0"
                                   r={gearSize/2 + 2}
-                                  fill={showControls ? "#e3f2fd" : "#f5f5f5"}
-                                  stroke={showControls ? "#2196f3" : "#ddd"}
+                                  fill={showControls ? "var(--pen-bg)" : "var(--bg-surface)"}
+                                  stroke={showControls ? "var(--pen-stroke)" : "var(--border)"}
                                   strokeWidth={showControls ? "2" : "1"}
                                 />
                                 <Settings
                                   x={-gearSize/2}
                                   y={-gearSize/2}
                                   size={gearSize}
-                                  color={showControls ? "#1976d2" : "#666"}
+                                  color={showControls ? "var(--pen-stroke)" : "var(--text-muted)"}
                                 />
                               </g>
                             </>
@@ -673,13 +673,14 @@ export function Tunnels() {
                     left: `${popoverLeft}px`,
                     top: `${popoverTop}px`,
                     width: `${popoverWidth}px`,
-                    background: 'white',
-                    border: '2px solid #ddd',
+                    background: 'var(--bg-surface)',
+                    color: 'var(--text)',
+                    border: '2px solid var(--border)',
                     borderRadius: '8px',
                     padding: '15px',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                    boxShadow: 'var(--shadow-md)',
                     zIndex: 10000,
-                    fontSize: '14px'
+                    fontSize: '14px',
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -727,7 +728,7 @@ export function Tunnels() {
                       />
                     </label>
 
-                    <div style={{ marginTop: '5px', fontSize: '12px', color: '#666', lineHeight: '1.5' }}>
+                    <div style={{ marginTop: '5px', fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
                       <div><strong>Keyboard shortcuts:</strong></div>
                       <div>Space: Play/Pause</div>
                       <div>←/→: Step ±1 minute</div>

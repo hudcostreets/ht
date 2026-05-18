@@ -26,16 +26,16 @@ const TunnelComponent: FC<Props> = ({ dir, displayTime, tunnel }) => {
       </text>
 
       {/* Lanes */}
-      <rect x={LAYOUT.QUEUE_AREA_WIDTH} y={yOffset} width={LAYOUT.TUNNEL_WIDTH} height={LAYOUT.LANE_HEIGHT} fill="#666" stroke="#333" />
-      <rect x={LAYOUT.QUEUE_AREA_WIDTH} y={yOffset + 30} width={LAYOUT.TUNNEL_WIDTH} height={LAYOUT.LANE_HEIGHT} fill="#666" stroke="#333" />
+      <rect x={LAYOUT.QUEUE_AREA_WIDTH} y={yOffset} width={LAYOUT.TUNNEL_WIDTH} height={LAYOUT.LANE_HEIGHT} fill="var(--lane-bg)" stroke="var(--tunnel-bg)" />
+      <rect x={LAYOUT.QUEUE_AREA_WIDTH} y={yOffset + 30} width={LAYOUT.TUNNEL_WIDTH} height={LAYOUT.LANE_HEIGHT} fill="var(--lane-bg)" stroke="var(--tunnel-bg)" />
 
       {/* Double yellow line between lanes */}
       <line x1={LAYOUT.QUEUE_AREA_WIDTH} y1={yOffset + 30}
         x2={LAYOUT.QUEUE_AREA_WIDTH + LAYOUT.TUNNEL_WIDTH} y2={yOffset + 30}
-        stroke="#FFD700" strokeWidth="2" opacity="0.8" />
+        stroke="var(--double-yellow)" strokeWidth="2" opacity="0.8" />
       <line x1={LAYOUT.QUEUE_AREA_WIDTH} y1={yOffset + 30}
         x2={LAYOUT.QUEUE_AREA_WIDTH + LAYOUT.TUNNEL_WIDTH} y2={yOffset + 30}
-        stroke="#FFD700" strokeWidth="2" opacity="0.8"
+        stroke="var(--double-yellow)" strokeWidth="2" opacity="0.8"
         transform={`translate(0, -3)`} />
 
       {/* Downhill/Uphill indicators */}
@@ -66,7 +66,7 @@ const TunnelComponent: FC<Props> = ({ dir, displayTime, tunnel }) => {
         return (
           <>
             <rect x={penX} y={penY} width={pen.w} height={pen.h}
-              fill="#2196f3" fillOpacity="0.25" stroke="#1976d2" strokeWidth="2" strokeDasharray="5,5" rx="6" />
+              fill="var(--pen-stroke)" fillOpacity="0.18" stroke="var(--pen-stroke)" strokeWidth="2" strokeDasharray="5,5" rx="6" />
             {/* Only show "Bike Pen" label for E/b */}
             {dir === 'east' && (
               <text x={penX + pen.w / 2} y={penY + pen.h + 15} fontSize="12" textAnchor="middle" style={{ userSelect: 'none' }}>Bike Pen</text>
@@ -92,28 +92,28 @@ const TunnelComponent: FC<Props> = ({ dir, displayTime, tunnel }) => {
         {dir === 'east' ? (
           <>
             {/* E/b entrance (left): 12th St (Jersey City) */}
-            <text x={LAYOUT.QUEUE_AREA_WIDTH - 10} y={yOffset + 25} fontSize="14" textAnchor="end" fill="#333" style={{ userSelect: 'none' }}>
+            <text x={LAYOUT.QUEUE_AREA_WIDTH - 10} y={yOffset + 25} fontSize="14" textAnchor="end" fill="var(--text-secondary)" style={{ userSelect: 'none' }}>
               12th St
             </text>
-            <text x={LAYOUT.QUEUE_AREA_WIDTH - 10} y={yOffset + 40} fontSize="13" textAnchor="end" fill="#555" style={{ userSelect: 'none' }}>
+            <text x={LAYOUT.QUEUE_AREA_WIDTH - 10} y={yOffset + 40} fontSize="13" textAnchor="end" fill="var(--text-muted)" style={{ userSelect: 'none' }}>
               (Jersey City)
             </text>
             {/* E/b exit (right): NYC */}
-            <text x={LAYOUT.QUEUE_AREA_WIDTH + LAYOUT.TUNNEL_WIDTH + 10} y={yOffset + 30} fontSize="14" textAnchor="start" fill="#333" style={{ userSelect: 'none' }}>
+            <text x={LAYOUT.QUEUE_AREA_WIDTH + LAYOUT.TUNNEL_WIDTH + 10} y={yOffset + 30} fontSize="14" textAnchor="start" fill="var(--text-secondary)" style={{ userSelect: 'none' }}>
               NYC
             </text>
           </>
         ) : (
           <>
             {/* W/b entrance (right): NYC */}
-            <text x={LAYOUT.QUEUE_AREA_WIDTH + LAYOUT.TUNNEL_WIDTH + 10} y={yOffset + 30} fontSize="14" textAnchor="start" fill="#333" style={{ userSelect: 'none' }}>
+            <text x={LAYOUT.QUEUE_AREA_WIDTH + LAYOUT.TUNNEL_WIDTH + 10} y={yOffset + 30} fontSize="14" textAnchor="start" fill="var(--text-secondary)" style={{ userSelect: 'none' }}>
               NYC
             </text>
             {/* W/b exit (left): 14th St (Jersey City) */}
-            <text x={LAYOUT.QUEUE_AREA_WIDTH - 10} y={yOffset + 25} fontSize="14" textAnchor="end" fill="#333" style={{ userSelect: 'none' }}>
+            <text x={LAYOUT.QUEUE_AREA_WIDTH - 10} y={yOffset + 25} fontSize="14" textAnchor="end" fill="var(--text-secondary)" style={{ userSelect: 'none' }}>
               14th St
             </text>
-            <text x={LAYOUT.QUEUE_AREA_WIDTH - 10} y={yOffset + 40} fontSize="13" textAnchor="end" fill="#555" style={{ userSelect: 'none' }}>
+            <text x={LAYOUT.QUEUE_AREA_WIDTH - 10} y={yOffset + 40} fontSize="13" textAnchor="end" fill="var(--text-muted)" style={{ userSelect: 'none' }}>
               (Jersey City)
             </text>
           </>
@@ -128,7 +128,7 @@ const TunnelComponent: FC<Props> = ({ dir, displayTime, tunnel }) => {
           y={yOffset + (dir === 'east' ? 30 : 0)} // R lane position
           width={rect.width}
           height={rect.height}
-          fill={rect.color === 'green' ? '#4caf50' : '#f44336'}
+          fill={rect.color === 'green' ? 'var(--green-rect)' : 'var(--red-rect)'}
           opacity={0.3}
         />
       ))}

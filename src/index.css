@@ -15,5 +15,10 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #fafafa; /* Match the off-white background */
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: var(--link);
 }
