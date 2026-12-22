@@ -4,7 +4,7 @@ import { Frame } from './frame'
 import { slot } from './grid'
 import { Path } from './path'
 import { Motion, PL } from './pl'
-import { fifo, nextOpen } from './queue'
+import { ahead, fifo, nextOpen } from './queue'
 import { Track } from './track'
 
 const knots = (f: PL) => f.knots.map(({ t, v }) => [round(t), round(v)])
@@ -88,6 +88,27 @@ describe('fifo', () => {
     expect(slots).toEqual([0, 0, 0])
   })
 
+  it('batches: up to 2 leave together, a batch every .4', () => {
+    const arrivals = [...Array(15).keys()].map(i => i * 4)
+    const { departs } = fifo({ arrivals, headway: .4, period: 60, batch: 2, window: { open: 0, close: 3 } })
+    // The 14 waiting leave in 7 pairs (0, .4, …, 2.4); bike 0, arriving as the pen opens, leaves alone at 2.8.
+    expect(departs.map(round)).toEqual([2.8, ...[...Array(14).keys()].map(i => round(60 + Math.floor(i / 2) * .4))])
+  })
+
+  it('ahead: who is still in line, at each departure ahead', () => {
+    const arrivals = [...Array(15).keys()].map(i => i * 4)
+    const { departs } = fifo({ arrivals, headway: .2, period: 60, window: { open: 0, close: 3 } })
+    // Bike 0 arrives as the pen opens, behind the 14 from the last hour; the first of those leaves as it arrives, the
+    // rest every .2.
+    expect(ahead(arrivals, departs, 60, 0).map(([t, n]) => [round(t), n])).toEqual([
+      [0, 13], ...[...Array(13).keys()].map(i => [round((i + 1) * .2), 12 - i]),
+    ])
+    // Bike 3 (arrives at 12) has bikes 1 and 2 ahead of it.
+    expect(ahead(arrivals, departs, 60, 3).map(([t, n]) => [round(t), n])).toEqual([[12, 2], [60, 1], [60.2, 0]])
+    // Bike 1 arrives to an empty pen.
+    expect(ahead(arrivals, departs, 60, 1)).toEqual([[4, 0]])
+  })
+
   it('rejects an unstable queue', () => {
     expect(() => fifo({ arrivals: [0, 1, 2], headway: 1, period: 10, window: { open: 0, close: 1 } }))
       .toThrow('fifo: window admits 1 per period, but 3 arrive (queue grows without bound)')
@@ -161,5 +182,12 @@ describe('Frame / grid', () => {
       { x: 0, y: 0 }, { x: 10, y: 0 }, { x: 20, y: 0 }, { x: 0, y: 5 }, { x: 20, y: 5 },
     ])
     expect(() => slot(g, 6)).toThrow('Grid slot 6 out of range (2×3)')
+  })
+
+  it('snake grids run odd rows backwards', () => {
+    const g = { origin: { x: 0, y: 0 }, rows: 2, cols: 3, col: { x: 10, y: 0 }, row: { x: 0, y: 5 }, order: 'snake' as const }
+    expect([...Array(6).keys()].map(i => slot(g, i))).toEqual([
+      { x: 0, y: 0 }, { x: 10, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 5 }, { x: 10, y: 5 }, { x: 0, y: 5 },
+    ])
   })
 })
