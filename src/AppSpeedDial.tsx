@@ -1,12 +1,13 @@
 import { SpeedDial, type SpeedDialAction } from 'use-kbd'
-import { GitHubIcon, HccsIcon, ThemeCycleIcon } from './components/SDIcons'
-import { useTheme } from './ThemeContext'
+import { HccsLogo } from './components/HccsLogo'
+import { GitHubIcon, ThemeCycleIcon } from './components/SDIcons'
+import { useTheme } from './theme'
 
 const STATIC_ACTIONS: SpeedDialAction[] = [
   {
     key: 'hccs',
     label: 'Hudson County Complete Streets',
-    icon: <HccsIcon />,
+    icon: <HccsLogo />,
     href: 'https://hudcostreets.org/panynj',
   },
   {

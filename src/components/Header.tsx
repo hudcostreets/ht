@@ -1,6 +1,6 @@
 export function Header() {
   return (
-    <>
+    <header>
       <h1 style={{
         margin: '0 0 5px 0',
         textAlign: 'left',
@@ -19,6 +19,6 @@ export function Header() {
         backgroundColor: 'var(--bg)',
         paddingRight: '10px',
       }}>(for 10mins per hour)</h2>
-    </>
+    </header>
   )
 }

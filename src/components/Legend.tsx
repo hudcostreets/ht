@@ -1,29 +1,31 @@
-interface LegendProps {
-  /** Top-left corner of the legend group in SVG coordinates. */
-  x: number
-  y: number
-}
+import { memo } from 'react'
 
-/** SVG legend group: green/red rects, car-space, sweep/pace icons. */
-export function Legend({ x, y }: LegendProps) {
+const rows: { swatch: 'green' | 'red' | 'car' | string, label: string }[] = [
+  { swatch: 'green', label: 'Bike space' },
+  { swatch: 'red', label: 'Buffer' },
+  { swatch: 'car', label: 'Car space' },
+  { swatch: '🚐', label: '"Sweep" clears stragglers' },
+  { swatch: '🚓', label: '"Pace car" reopens 🚗 lane' },
+]
+
+export const LEGEND_ROW = 16
+
+/** Legend, top-left at (x, y); `LEGEND_ROW` px per row below a title row. */
+export const Legend = memo(function Legend({ x, y, fontSize }: { x: number, y: number, fontSize: number }) {
   return (
-    <g transform={`translate(${x}, ${y})`}>
-      <text x="0" y="0" fontSize="14" fontWeight="bold" fill="var(--text)" style={{ userSelect: 'none' }}>Legend</text>
-
-      <rect x="0" y="10" width="20" height="10" fill="var(--green-rect)" opacity="0.3" />
-      <text x="25" y="19" fontSize="12" fill="var(--text)" style={{ userSelect: 'none' }}>Bike space</text>
-
-      <rect x="0" y="25" width="20" height="10" fill="var(--red-rect)" opacity="0.3" />
-      <text x="25" y="34" fontSize="12" fill="var(--text)" style={{ userSelect: 'none' }}>Buffer</text>
-
-      <rect x="0" y="40" width="20" height="10" fill="var(--lane-bg)" />
-      <text x="25" y="49" fontSize="12" fill="var(--text)" style={{ userSelect: 'none' }}>Car space</text>
-
-      <text x="10" y="65" fontSize="16" textAnchor="middle" style={{ userSelect: 'none' }}>🚐</text>
-      <text x="25" y="65" fontSize="12" fill="var(--text)" style={{ userSelect: 'none' }}>"Sweep" clears stragglers</text>
-
-      <text x="10" y="82" fontSize="16" textAnchor="middle" style={{ userSelect: 'none' }}>🚓</text>
-      <text x="25" y="82" fontSize="12" fill="var(--text)" style={{ userSelect: 'none' }}>"Pace car" reopens 🚗 lane</text>
+    <g className="legend" transform={`translate(${x},${y})`} fontSize={fontSize}>
+      <text className="title" x={0} y={0}>Legend</text>
+      {rows.map(({ swatch, label }, i) => {
+        const cy = (i + 1) * LEGEND_ROW
+        return (
+          <g key={label} transform={`translate(0,${cy})`}>
+            {swatch === 'green' || swatch === 'red' || swatch === 'car'
+              ? <rect className={swatch === 'car' ? 'lane' : `zone ${swatch}`} x={0} y={-9} width={20} height={10} />
+              : <text className="glyph" x={10} y={0} fontSize={fontSize + 3}>{swatch}</text>}
+            <text x={25} y={0}>{label}</text>
+          </g>
+        )
+      })}
     </g>
   )
-}
+})

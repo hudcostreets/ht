@@ -1,38 +1,5 @@
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
-
-export type Theme = 'light' | 'dark' | 'system'
-export type ActualTheme = 'light' | 'dark'
-
-interface ThemeContextType {
-  theme: Theme
-  actualTheme: ActualTheme
-  setTheme: (theme: Theme) => void
-  cycleTheme: () => void
-}
-
-const STORAGE_KEY = 'ht-theme'
-const DEFAULT: Theme = 'dark'
-
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
-
-const readStored = (): Theme => {
-  if (typeof window === 'undefined') return DEFAULT
-  const stored = localStorage.getItem(STORAGE_KEY)
-  return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : DEFAULT
-}
-
-const readSystem = (): ActualTheme =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark' : 'light'
-
-/** Apply theme to documentElement: `data-theme` for SCSS gating, `color-scheme`
- *  for browser canvas/form/scrollbar colors. Exposed for early synchronous use
- *  in main.tsx so first paint matches the persisted/default theme. */
-export function applyTheme(actual: ActualTheme): void {
-  const root = document.documentElement
-  root.setAttribute('data-theme', actual)
-  root.style.colorScheme = actual
-}
+import { type ReactNode, useEffect, useState } from 'react'
+import { type ActualTheme, applyTheme, readStored, readSystem, STORAGE_KEY, type Theme, ThemeContext } from './theme'
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(readStored)
@@ -69,10 +36,4 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       {children}
     </ThemeContext.Provider>
   )
-}
-
-export function useTheme(): ThemeContextType {
-  const ctx = useContext(ThemeContext)
-  if (!ctx) throw new Error('useTheme must be used within a ThemeProvider')
-  return ctx
 }

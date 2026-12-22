@@ -1,14 +1,125 @@
-import { Tunnels } from './components/Tunnels.tsx'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { LookupModal, Omnibar, SequenceModal, ShortcutsModal, useActionPair, useActions } from 'use-kbd'
+import { floatParam, type Param, useUrlState } from 'use-prms'
 import { AppSpeedDial } from './AppSpeedDial'
-import './App.css'
+import { clock } from './clock'
+import { Header } from './components/Header'
+import { HccsLogo } from './components/HccsLogo'
+import { GitHubIcon } from './components/SDIcons'
+import { HowSection, WardTour, WhySection } from './components/Sections'
+import { SpaceTime } from './components/SpaceTime'
+import { Timeline } from './components/Timeline'
+import { TipProvider } from './components/Tip'
+import { Viz } from './components/Viz'
+import type { Playback } from './components/Controls'
+import { useClock } from './lib/kine/react'
+import { DEFAULT_CONFIG } from './model/config'
+import { layout } from './model/layout'
+import { Model } from './model/model'
+import './App.scss'
 
-function App() {
-  return (
-    <>
-      <Tunnels />
-      <AppSpeedDial />
-    </>
-  )
+/** `?t=46.5`: present iff paused (deep links show a fixed moment); tenths of a minute. */
+const tParam: Param<number | null> = {
+  encode: t => t === null ? undefined : String(Math.round(t * 10) / 10),
+  decode: s => {
+    const t = s === undefined ? NaN : parseFloat(s)
+    return isNaN(t) ? null : t
+  },
+}
+const speedParam = floatParam({ default: 2.5, encoding: 'string' })
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function usePlayback(): Playback {
+  const [t, setT] = useUrlState('t', tParam)
+  const [speed, setSpeed] = useUrlState('x', speedParam)
+
+  // Initialize the clock from the URL once: a `t` pins (pauses) the scene there; otherwise it plays.
+  useState(() => {
+    if (t !== null) clock.seek(t)
+    else if (!reducedMotion()) clock.play()
+  })
+  useEffect(() => clock.setSpeed(speed), [speed])
+
+  // …then mirror it back: write `t` while paused (incl. where a tween is headed), drop it while playing.
+  const paused = useClock(clock, s => s.playing ? null : Math.round(clock.target * 10) / 10)
+  useEffect(() => setT(paused), [paused, setT])
+
+  const step = useCallback((dir: 1 | -1, size: number) => {
+    clock.pause()
+    // Snap to the step's grid: from :46.3, → goes to :47 (or :46.4 with ⌥), ← to :46 (or :46.2).
+    const n = clock.target / size
+    const next = dir > 0 ? Math.floor(n + 1e-6) + 1 : Math.ceil(n - 1e-6) - 1
+    clock.seek(Math.round(next * size * 10) / 10, { tween: true })
+  }, [])
+  return { speed, setSpeed, step }
 }
 
-export default App
+function useHotkeys({ step }: Playback) {
+  useActions({
+    'playback:toggle': {
+      label: 'Play / pause',
+      group: 'Playback',
+      defaultBindings: ['space'],
+      handler: () => clock.toggle(),
+    },
+  })
+  useActionPair('playback:step', {
+    label: 'Step back / forward 1 min',
+    group: 'Playback',
+    actions: [
+      { defaultBindings: ['left'], handler: () => step(-1, 1) },
+      { defaultBindings: ['right'], handler: () => step(1, 1) },
+    ],
+  })
+  useActionPair('playback:fine', {
+    label: 'Step back / forward 0.1 min',
+    group: 'Playback',
+    actions: [
+      { defaultBindings: ['alt+left'], handler: () => step(-1, .1) },
+      { defaultBindings: ['alt+right'], handler: () => step(1, .1) },
+    ],
+  })
+}
+
+export default function App() {
+  const playback = usePlayback()
+  useHotkeys(playback)
+  // The space-time diagram only uses ratios, so any layout will do.
+  const model = useMemo(() => new Model(layout(1000), DEFAULT_CONFIG), [])
+  return (
+    <TipProvider>
+      <div className="page">
+        <main>
+          <Header />
+          <Viz playback={playback} />
+          <div className="timeline-and-how">
+            <Timeline cfg={DEFAULT_CONFIG} />
+            <HowSection />
+          </div>
+          <WhySection />
+          <WardTour />
+          <div id="spacetime" className="appendix-section">
+            <SpaceTime model={model} />
+          </div>
+        </main>
+        <footer className="footer">
+          <div className="socials">
+            <a href="https://hudcostreets.org" target="_blank" rel="noopener noreferrer" aria-label="Hudson County Complete Streets"><HccsLogo /></a>
+            <a href="https://github.com/hudcostreets/ht" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GitHubIcon /></a>
+          </div>
+          <div className="footer-text">
+            <a href="https://hudcostreets.org" target="_blank" rel="noopener noreferrer">Hudson County Complete Streets</a>
+            <br />
+            <a href="https://github.com/hudcostreets/ht" target="_blank" rel="noopener noreferrer">Code on GitHub</a>
+          </div>
+        </footer>
+      </div>
+      <AppSpeedDial />
+      <Omnibar />
+      <SequenceModal />
+      <ShortcutsModal editable />
+      <LookupModal />
+    </TipProvider>
+  )
+}
