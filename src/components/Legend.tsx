@@ -1,11 +1,12 @@
 import { memo } from 'react'
+import { Icon } from './Icons'
 
-const rows: { swatch: 'green' | 'red' | 'car' | string, label: string }[] = [
+const rows: { swatch: 'green' | 'red' | 'car' | 'sweep' | 'pace', label: string }[] = [
   { swatch: 'green', label: 'Bike space' },
   { swatch: 'red', label: 'Buffer' },
   { swatch: 'car', label: 'Car space' },
-  { swatch: '🚐', label: '"Sweep" clears stragglers' },
-  { swatch: '🚓', label: '"Pace car" reopens 🚗 lane' },
+  { swatch: 'sweep', label: '"Sweep" clears stragglers' },
+  { swatch: 'pace', label: '"Pace car" reopens lane to cars' },
 ]
 
 export const LEGEND_ROW = 16
@@ -21,7 +22,7 @@ export const Legend = memo(function Legend({ x, y, fontSize }: { x: number, y: n
           <g key={label} transform={`translate(0,${cy})`}>
             {swatch === 'green' || swatch === 'red' || swatch === 'car'
               ? <rect className={swatch === 'car' ? 'lane' : `zone ${swatch}`} x={0} y={-9} width={20} height={10} />
-              : <text className="glyph" x={10} y={0} fontSize={fontSize + 3}>{swatch}</text>}
+              : <Icon kind={swatch} x={10} y={-4} size={fontSize + 3} />}
             <text x={25} y={0}>{label}</text>
           </g>
         )

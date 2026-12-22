@@ -52,5 +52,6 @@ export function official(role: Role, eb: Tunnel, wb: Tunnel): Vehicle {
   m.hold(t0 + period)
   const track = path.compile(m.done(), t0, t0 + period, vstate)
   const mph = cfg.mph[role]
-  return { id: role, kind: role, track, info: `${info[role](mph)}. ${mins(cfg.lengthMi, mph).toFixed(0)} mins through the tunnel.` }
+  const desc = `${info[role](mph)}. ${mins(cfg.lengthMi, mph).toFixed(0)} mins through the tunnel.`
+  return { id: role, kind: role, track, info: desc, scale: 1 }
 }

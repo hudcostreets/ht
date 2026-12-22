@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LookupModal, Omnibar, SequenceModal, ShortcutsModal, useActionPair, useActions } from 'use-kbd'
-import { floatParam, type Param, useUrlState } from 'use-prms'
+import { enumParam, floatParam, intParam, type Param, useUrlState } from 'use-prms'
 import { AppSpeedDial } from './AppSpeedDial'
 import { clock } from './clock'
 import { Header } from './components/Header'
@@ -11,9 +11,9 @@ import { SpaceTime } from './components/SpaceTime'
 import { Timeline } from './components/Timeline'
 import { TipProvider } from './components/Tip'
 import { Viz } from './components/Viz'
-import type { Playback } from './components/Controls'
+import type { Options, Playback } from './components/Controls'
 import { useClock } from './lib/kine/react'
-import { DEFAULT_CONFIG } from './model/config'
+import { type Config, DEFAULT_CONFIG, PEN_QUEUES } from './model/config'
 import { layout } from './model/layout'
 import { Model } from './model/model'
 import './App.scss'
@@ -27,6 +27,8 @@ const tParam: Param<number | null> = {
   },
 }
 const speedParam = floatParam({ default: 2.5, encoding: 'string' })
+const penParam = enumParam(DEFAULT_CONFIG.penQueue, PEN_QUEUES)
+const abreastParam = intParam(DEFAULT_CONFIG.abreast)
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -53,6 +55,15 @@ function usePlayback(): Playback {
     clock.seek(Math.round(next * size * 10) / 10, { tween: true })
   }, [])
   return { speed, setSpeed, step }
+}
+
+/** Scheme options in the URL (`?pen=slots`, `?abreast=2`; omitted when default), and the config they make. */
+function useOptions(): [Options, Config] {
+  const [penQueue, setPenQueue] = useUrlState('pen', penParam)
+  const [n, setAbreast] = useUrlState('abreast', abreastParam)
+  const abreast = n === 2 ? 2 : 1
+  const cfg = useMemo(() => ({ ...DEFAULT_CONFIG, penQueue, abreast }) satisfies Config, [penQueue, abreast])
+  return [{ penQueue, setPenQueue, abreast, setAbreast }, cfg]
 }
 
 function useHotkeys({ step }: Playback) {
@@ -84,6 +95,7 @@ function useHotkeys({ step }: Playback) {
 
 export default function App() {
   const playback = usePlayback()
+  const [options, cfg] = useOptions()
   useHotkeys(playback)
   // The space-time diagram only uses ratios, so any layout will do.
   const model = useMemo(() => new Model(layout(1000), DEFAULT_CONFIG), [])
@@ -92,7 +104,7 @@ export default function App() {
       <div className="page">
         <main>
           <Header />
-          <Viz playback={playback} />
+          <Viz cfg={cfg} playback={playback} options={options} />
           <div className="timeline-and-how">
             <Timeline cfg={DEFAULT_CONFIG} />
             <HowSection />

@@ -25,6 +25,8 @@ export type Vehicle = {
   track: Track<VState>
   /** Tooltip text. */
   info: string
+  /** Glyph size, relative to a car's. */
+  scale: number
 }
 
 /** Drop path-only fields. */

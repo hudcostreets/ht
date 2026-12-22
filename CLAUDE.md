@@ -10,9 +10,9 @@ Everything that moves is a pure function of virtual time `t` (minutes, looping h
   - `pl.ts`: piecewise-linear functions (`PL`: envelopes, running min, `reach`, `integral`, `clamp`) and `Motion` (arc length vs. time: `go`, `hold`, `arrive`, `arriveBy`).
   - `path.ts`: `Path`, a polyline of attributed vertices; `compile(motion)` gives an exact keyframed `Track`.
   - `track.ts`: `Track<S>` keyframes with a span; `instancesAt(t, period)` shows lifecycles longer than a period twice.
-  - `queue.ts`: periodic FIFO (`fifo`) with a release window and headway (the bike pen).
+  - `queue.ts`: periodic FIFO (`fifo`) with a release window, headway and batches (the bike pen); `ahead` (when those ahead in line leave: the snake steps).
   - `follow.ts`: Newell car-following (cars behind the pace car).
-  - `grid.ts`, `frame.ts`: grid slots; local ↔ screen frames (W/b is E/b rotated 180°).
+  - `grid.ts`, `frame.ts`: grid slots (row-major or `snake`); local ↔ screen frames (W/b is E/b rotated 180°).
   - `clock.ts` / `react.ts`: `Clock` (rAF-driven external store: play/pause/speed/seek) and `useClock(clock, selector)`.
 - `src/model/`: the scheme, built on `kine`:
   - `config.ts`: physical parameters (`DEFAULT_CONFIG`), `schedule()`, time labels.
@@ -20,8 +20,8 @@ Everything that moves is a pure function of virtual time `t` (minutes, looping h
   - `tunnel.ts`: one direction, in its local frame (`u` along travel from the entrance, `v` right of the median) and tunnel-relative time (0 = pen opens): cars, bikes, pen, zones (`zonesAt`) and space-time regions (`regions`).
   - `officials.ts`: sweep van and pace car, one loop per hour through both tunnels.
   - `model.ts`: `Model(layout, config)`: both tunnels + officials; `live(t)` lists what's on screen.
-- `src/components/`: `Viz` (measures width, builds the `Model`), `Scene` (static, memoized), `Live` (`Zones`, `Vehicles`, `Readout`: the per-frame subscribers), `ClockFace`, `Legend`, `Controls` (gear + popover), `Timeline`, `SpaceTime`, `Tip` (one shared floating-ui tooltip; hook in `src/hooks/useTip.ts`).
-- `src/App.tsx`: URL state (`use-prms`: `t` present iff paused; `x` = speed) and hotkeys (`use-kbd`).
+- `src/components/`: `Viz` (measures width, builds the `Model`), `Scene` (static, memoized), `Live` (`Zones`, `Vehicles`, `Readout`: the per-frame subscribers), `ClockFace`, `Legend`, `Controls` (gear + popover: playback, pen/riders options), `Icons` (SVG vehicle symbols), `Timeline`, `SpaceTime`, `Tip` (one shared floating-ui tooltip; hook in `src/hooks/useTip.ts`).
+- `src/App.tsx`: URL state (`use-prms`: `t` present iff paused; `x` = speed; `pen`, `abreast` when not default) and hotkeys (`use-kbd`).
 - `src/clock.ts`: the app's `Clock` singleton.
 
 ## Scheme (defaults, `src/model/config.ts`)
@@ -30,7 +30,9 @@ Everything that moves is a pure function of virtual time `t` (minutes, looping h
   - `[0, 3)`: pen open, bikes enter (released 5/min).
   - `[3, 5)`: buffer; `5`: sweep van enters (12 mph); `10`: pace car enters (20 mph), R-lane cars follow it back in.
 - Cars: 24 mph, 1/min/lane. R-lane cars arriving while it's closed (`[0, 10)`) merge into the L lane on the approach.
-- Bikes: 1 every 4 mins, queue in the pen (FIFO; slot = position in the backlog), leave through the pen's gate; 15 mph downhill (first half), 8 mph uphill.
+- Bikes: 1 every 4 mins, queue in the pen, released through its gate (FIFO); 15 mph downhill (first half), 8 mph uphill.
+  - `penQueue`: `snake` (default: a serpentine line, head at the gate, stepping up as those ahead leave) or `slots` (each waits in the next free spot).
+  - `abreast`: 1 (default) or 2 (half-size bikes, released and riding in pairs: a car's footprint holds 2×2).
 - Zones (R lane): green (bike space) from the sweep up to a car-speed front leaving the entrance when the pen opens; red (buffer) from the pace car up to the sweep.
 - Sweep and pace wait beside a tunnel's entrance, pull into the R lane's entrance when its pen opens, and turn around through the margins (vertically, never across the lanes).
 
@@ -48,5 +50,5 @@ scripts/shots.mjs [-d 'Pixel 7'] [-t light] [-f] [-o dir] [-p prefix] <min>...  
 ## Notes
 
 - All times are virtual minutes; speed is virtual minutes per real second (default 2.5).
-- The vehicle emoji (🚗🚓🚐🚴) all face left in Apple's set; `Live.tsx` mirrors those heading right.
+- Vehicles are SVG symbols (`Icons.tsx`), drawn facing right and mirrored when heading left; no emoji (they differ by platform, and can't be rasterized server-side).
 - Tests are specs: exact-equality on keyframes, zone spans, release times, etc. (`src/lib/kine/kine.test.ts`, `src/model/model.test.ts`).

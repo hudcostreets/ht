@@ -120,6 +120,21 @@ h2 {
   }
   label { display: flex; align-items: center; gap: 10px; font-size: 13px; input { flex: 1; } }
   .hint { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .options { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .seg {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    > span { width: 52px; color: var(--text-secondary); }
+    button {
+      padding: 3px 8px;
+      font-size: 12px;
+      border-radius: 0;
+      &:nth-child(2) { border-radius: 4px 0 0 4px; }
+      &:last-child { border-radius: 0 4px 4px 0; border-left: none; }
+      &.on { background: var(--kbd-accent); border-color: var(--kbd-accent); color: #fff; }
+    }
+  }
   kbd {
     padding: 0 4px;
     border: 1px solid var(--border);

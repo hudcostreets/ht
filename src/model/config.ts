@@ -7,6 +7,15 @@
 
 export type Dir = 'eb' | 'wb'
 
+/**
+ * How the pen holds bikes and lets them out:
+ * - `slots`: each takes the next free spot (row by row from the gate) and waits there until it's released.
+ * - `snake`: they line up along a serpentine through the pen (rows alternating direction, as in an airport queue), head
+ *   at the gate, and step up a place each time someone ahead leaves.
+ */
+export type PenQueue = 'slots' | 'snake'
+export const PEN_QUEUES: PenQueue[] = ['slots', 'snake']
+
 export type Config = {
   /** The scene repeats every `period` minutes. */
   period: number
@@ -31,6 +40,12 @@ export type Config = {
   carsPerMin: number
   bikesPerMin: number
   bikesReleasedPerMin: number
+  penQueue: PenQueue
+  /**
+   * Riders side by side in the lane; that many leave the pen together (at the same overall rate). Bikes are drawn at
+   * `1 / abreast` of a car's size, so with two abreast, a car's footprint holds 2×2 bikes.
+   */
+  abreast: 1 | 2
 }
 
 export const DEFAULT_CONFIG: Config = {
@@ -51,6 +66,8 @@ export const DEFAULT_CONFIG: Config = {
   carsPerMin: 1,
   bikesPerMin: .25,
   bikesReleasedPerMin: 5,
+  penQueue: 'snake',
+  abreast: 1,
 }
 
 export const DIRS: Dir[] = ['wb', 'eb']

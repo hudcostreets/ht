@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CONFIG, schedule } from './config'
+import { slot } from '../lib/kine'
+import { type Config, DEFAULT_CONFIG, schedule } from './config'
 import { layout } from './layout'
 import { Model } from './model'
 
@@ -105,34 +106,83 @@ describe('zones', () => {
 })
 
 describe('bikes', () => {
+  const infos = (m: Model) => m.eb.vehicles.filter(v => v.kind === 'bike').map(v => v.info)
+  const enters = (m: Model) => infos(m).map(i => i.replace(/.* enters /, ''))
+  const with_ = (cfg: Partial<Config>) => new Model(layout(930), { ...DEFAULT_CONFIG, ...cfg })
+
   it('queue in the pen, and are released 5/min when it opens', () => {
-    expect(m.eb.vehicles.filter(v => v.kind === 'bike').map(v => v.info)).toEqual([
-      'Bike #1, E/b: arrives :45, enters :47.8',
-      'Bike #2, E/b: arrives :49, enters :45',
-      'Bike #3, E/b: arrives :53, enters :45.2',
-      'Bike #4, E/b: arrives :57, enters :45.4',
-      'Bike #5, E/b: arrives :01, enters :45.6',
-      'Bike #6, E/b: arrives :05, enters :45.8',
-      'Bike #7, E/b: arrives :09, enters :46',
-      'Bike #8, E/b: arrives :13, enters :46.2',
-      'Bike #9, E/b: arrives :17, enters :46.4',
-      'Bike #10, E/b: arrives :21, enters :46.6',
-      'Bike #11, E/b: arrives :25, enters :46.8',
-      'Bike #12, E/b: arrives :29, enters :47',
-      'Bike #13, E/b: arrives :33, enters :47.2',
-      'Bike #14, E/b: arrives :37, enters :47.4',
-      'Bike #15, E/b: arrives :41, enters :47.6',
+    expect(infos(m)).toEqual([
+      'Bike #1, E/b: arrives :45, enters :48',
+      'Bike #2, E/b: arrives :49, enters :45.1',
+      'Bike #3, E/b: arrives :53, enters :45.3',
+      'Bike #4, E/b: arrives :57, enters :45.6',
+      'Bike #5, E/b: arrives :01, enters :45.7',
+      'Bike #6, E/b: arrives :05, enters :45.9',
+      'Bike #7, E/b: arrives :09, enters :46.2',
+      'Bike #8, E/b: arrives :13, enters :46.3',
+      'Bike #9, E/b: arrives :17, enters :46.5',
+      'Bike #10, E/b: arrives :21, enters :46.8',
+      'Bike #11, E/b: arrives :25, enters :46.9',
+      'Bike #12, E/b: arrives :29, enters :47.1',
+      'Bike #13, E/b: arrives :33, enters :47.4',
+      'Bike #14, E/b: arrives :37, enters :47.5',
+      'Bike #15, E/b: arrives :41, enters :47.7',
     ])
   })
 
+  it('two abreast: released in pairs, at the same overall rate', () => {
+    expect(enters(with_({ abreast: 2 }))).toEqual([
+      ':48', ':45.2', ':45.2', ':45.6', ':45.6', ':46', ':46', ':46.4', ':46.4', ':46.8', ':46.8', ':47.2', ':47.2', ':47.6', ':47.6',
+    ])
+  })
+
+  it('the pen strategy changes how they wait, not when they go', () => {
+    for (const abreast of [1, 2] as const) {
+      expect(infos(with_({ penQueue: 'slots', abreast }))).toEqual(infos(with_({ penQueue: 'snake', abreast })))
+    }
+  })
+
+  it('snake: the line holds places q0, q1, … in arrival order', () => {
+    // At :44, the 14 who arrived since the last pulse (bikes #2–#15) are waiting; #1 hasn't arrived.
+    const waiting = m.live(44)
+      .filter(({ vehicle: { kind, dir } }) => kind === 'bike' && dir === 'eb')
+      .map(({ vehicle: { id }, s: { x, y } }) => ({ id, x: r(x), y: r(y) }))
+    const places = [...Array(14).keys()].map(k => {
+      const { x, y } = slot(m.eb.penGrid, k)
+      const p = m.eb.toScreen(x, y)
+      return { id: `bike-eb-${k + 1}`, x: r(p.x), y: r(p.y) }
+    })
+    expect(waiting).toEqual(places)
+  })
+
+  it('snake: bikes in the pen never overlap', () => {
+    for (const abreast of [1, 2] as const) {
+      const M = with_({ abreast })
+      const { col, row } = M.eb.penGrid
+      const near = .7 * Math.min(col.x, row.y)
+      const tooClose: string[] = []
+      for (let t = 0; t < 60; t += .02) {
+        const inPen = M.live(t).filter(({ vehicle: { kind }, s: { phase } }) =>
+          kind === 'bike' && ['arriving', 'pen', 'leaving pen'].includes(phase),
+        )
+        for (let i = 0; i < inPen.length; i++) {
+          for (let j = i + 1; j < inPen.length; j++) {
+            const [a, b] = [inPen[i], inPen[j]]
+            const d = Math.hypot(a.s.x - b.s.x, a.s.y - b.s.y)
+            if (d < near) tooClose.push(`${abreast}× ${a.id} / ${b.id} @ ${r(t)}: ${r(d)}px`)
+          }
+        }
+      }
+      expect(tooClose).toEqual([])
+    }
+  })
+
   it('are at the portal, in the R lane, when they enter', () => {
+    // The first keyframe heading downhill is the entrance passage.
     const off = m.eb.vehicles
       .filter(v => v.kind === 'bike')
       .map(v => {
-        // The entry minute, in the hour this bike's track (arrival → exit) spans.
-        let t = parseFloat(v.info.match(/enters :([\d.]+)/)![1])
-        while (t < v.track.start) t += 60
-        const s = v.track.at(t)!
+        const { s } = v.track.keys.find(({ s }) => s.phase === 'downhill')!
         return { id: v.id, x: r(s.x), inLane: Math.abs(s.y - 245) <= 7 }
       })
       .filter(({ x, inLane }) => x !== 100 || !inLane)
