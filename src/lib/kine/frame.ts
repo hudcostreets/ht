@@ -30,6 +30,13 @@ export class Frame {
     return new Frame(origin, { x: -1, y: 0 }, { x: 0, y: -1 })
   }
 
+  /** Inverse of `toScreen` (the axes are orthonormal). */
+  toLocal({ x, y }: XY): { u: number, v: number } {
+    const { origin, ux, vx } = this
+    const dx = x - origin.x, dy = y - origin.y
+    return { u: dx * ux.x + dy * ux.y, v: dx * vx.x + dy * vx.y }
+  }
+
   toScreen(u: number, v: number): XY {
     const { origin, ux, vx } = this
     return {

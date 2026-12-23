@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { follow } from './follow'
+import { follow, followProfile } from './follow'
 import { Frame } from './frame'
 import { slot } from './grid'
 import { Path } from './path'
@@ -49,6 +49,28 @@ describe('Motion', () => {
   })
 })
 
+describe('Frame', () => {
+  it('maps local → screen and back (W/b: E/b rotated 180°)', () => {
+    const w = Frame.west({ x: 830, y: 130 })
+    expect([w.toScreen(10, 15), w.toLocal({ x: 820, y: 115 })]).toEqual([{ x: 820, y: 115 }, { u: 10, v: 15 }])
+  })
+})
+
+describe('PL composition', () => {
+  it('inverts a strictly increasing PL', () => {
+    const g = new PL([{ t: 0, v: 0 }, { t: 10, v: 20 }], { before: 2, after: 1 })
+    const h = g.inverse()
+    expect([knots(h), h.before, h.after]).toEqual([[[0, 0], [20, 10]], .5, 1])
+  })
+
+  it('composes, with kinks where the inner function crosses the outer one\'s knots', () => {
+    const f = new PL([{ t: 0, v: 0 }, { t: 5, v: 10 }, { t: 10, v: 15 }], { before: 2, after: 1 })
+    // 2/min to 4, parked until 6, then 1/min to 10.
+    const inner = new Motion(0, 0).go(4, 2).hold(6).go(10, 1).done()
+    expect(knots(f.of(inner, 0, 12))).toEqual([[0, 0], [2, 8], [6, 8], [7, 10], [12, 15]])
+  })
+})
+
 describe('follow', () => {
   // Leader parked at 0 until t=10, then 1/min; follower would arrive at 0 at t=5 at 2/min; gap 1.
   const leader = new Motion(-100, 0).hold(10).go(100, 1).done({ after: 1 })
@@ -69,6 +91,30 @@ describe('follow', () => {
 
   it('no leader → free', () => {
     expect(knots(follow(undefined, { free, speed: 2, gap: 1, t0: 0, t1: 10 }))).toEqual([[0, -10], [10, 10]])
+  })
+})
+
+describe('followProfile', () => {
+  // A follower that's fast (2/min) on [0, 10] and slow (.5/min) past it, entering 0 at t=0, behind a leader at 1/min
+  // that starts at 3; gap 1.
+  const time = new PL([{ t: 0, v: 0 }, { t: 10, v: 5 }, { t: 20, v: 25 }], { before: .5, after: 2 })
+  const free = time.inverse()
+  const leader = PL.line(0, 3, 1)
+
+  it('catches the leader on the fast stretch, trails it, then falls back at its own slow speed', () => {
+    const u = followProfile(leader, { free, time, gap: 1, t0: 0, t1: 20 })
+    // Free to 4 (t=2, now 1 behind), at the leader's speed to 10 (t=8), then .5/min.
+    expect(knots(u)).toEqual([[0, 0], [2, 4], [8, 10], [20, 16]])
+  })
+
+  it('reduces to `follow` with a constant speed', () => {
+    const parked = new Motion(-100, 0).hold(10).go(100, 1).done({ after: 1 })
+    const u = followProfile(parked, { free: PL.line(5, 0, 2), time: PL.line(0, 0, .5), gap: 1, t0: 0, t1: 30 })
+    expect(knots(u)).toEqual([[0, -10], [4.5, -1], [10, -1], [30, 19]])
+  })
+
+  it('no leader → free', () => {
+    expect(knots(followProfile(undefined, { free, time, gap: 1, t0: 0, t1: 5 }))).toEqual([[0, 0], [5, 10]])
   })
 })
 

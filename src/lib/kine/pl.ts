@@ -70,6 +70,17 @@ export class PL {
     return this.after
   }
 
+  /** Slope just before `t`. */
+  slopeBefore(t: number): number {
+    const { knots } = this
+    if (t <= knots[0].t) return this.before
+    for (let i = knots.length - 1; i > 0; i--) {
+      const a = knots[i - 1], b = knots[i]
+      if (t > a.t && t <= b.t) return (b.v - a.v) / (b.t - a.t)
+    }
+    return this.after
+  }
+
   /** Knot times within `[t0, t1]`, plus the endpoints. */
   breaks(t0: number, t1: number): number[] {
     const ts = [t0]
@@ -121,6 +132,31 @@ export class PL {
     let sum = 0
     for (let i = 1; i < ts.length; i++) sum += (ts[i] - ts[i - 1]) * (this.at(ts[i]) + this.at(ts[i - 1])) / 2
     return sum
+  }
+
+  /** The inverse of a strictly increasing PL (with positive end slopes): its graph, mirrored across `v = t`. */
+  inverse(): PL {
+    const { knots, before, after } = this
+    for (let i = 1; i < knots.length; i++) {
+      if (!(knots[i].v > knots[i - 1].v)) throw new Error(`inverse: not strictly increasing at t=${knots[i].t}`)
+    }
+    if (!(before > 0 && after > 0)) throw new Error(`inverse: end slopes must be positive (${before}, ${after})`)
+    return new PL(knots.map(({ t, v }) => ({ t: v, v: t })), { before: 1 / before, after: 1 / after })
+  }
+
+  /** `this(inner(t))`, exactly on `[t0, t1]`, for a non-decreasing `inner`. */
+  of(inner: PL, t0: number, t1: number): PL {
+    const ts = new Set(inner.breaks(t0, t1))
+    // Kinks where `inner` crosses one of this function's knots.
+    for (const { t: u } of this.knots) {
+      const t = inner.reach(u)
+      if (t !== undefined && t > t0 && t < t1) ts.add(t)
+    }
+    const knots = [...ts].sort((a, b) => a - b).map(t => ({ t, v: this.at(inner.at(t)) }))
+    return new PL(collinear(knots), {
+      before: this.slopeBefore(inner.at(t0)) * inner.slopeBefore(t0),
+      after: this.slopeAt(inner.at(t1)) * inner.slopeAt(t1),
+    })
   }
 
   /** Clamp values to `[lo, hi]`, exactly on `[t0, t1]`. */
