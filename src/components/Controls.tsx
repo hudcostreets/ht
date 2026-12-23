@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, Settings } from 'lucide-react'
 import { useState } from 'react'
 import { clock } from '../clock'
 import { useClock } from '../lib/kine/react'
-import type { PenQueue } from '../model/config'
+import type { PenQueue, Traffic } from '../model/config'
 
 export type Playback = {
   speed: number
@@ -17,6 +17,10 @@ export type Options = {
   setPenQueue: (q: PenQueue) => void
   abreast: 1 | 2
   setAbreast: (n: number) => void
+  lead: boolean
+  setLead: (lead: boolean) => void
+  traffic: Traffic
+  setTraffic: (traffic: Traffic) => void
 }
 
 /** Gear button (inside the SVG) that opens a playback-controls popover. */
@@ -76,11 +80,13 @@ function ControlsBody({ speed, setSpeed, step }: Playback) {
   )
 }
 
-function OptionsBody({ penQueue, setPenQueue, abreast, setAbreast }: Options) {
+function OptionsBody({ penQueue, setPenQueue, abreast, setAbreast, lead, setLead, traffic, setTraffic }: Options) {
   return (
     <div className="options">
       <Seg label="Pen" value={penQueue} onChange={setPenQueue} choices={[['slots', 'Slots'], ['snake', 'Snake']]} />
       <Seg label="Riders" value={abreast} onChange={setAbreast} choices={[[1, 'Single file'], [2, 'Two abreast']]} />
+      <Seg label="Traffic" value={traffic} onChange={setTraffic} choices={[['free', 'Flowing'], ['jam', 'Congested']]} />
+      <Seg label="Lead car" value={lead ? 1 : 0} onChange={v => setLead(v === 1)} choices={[[0, 'Off'], [1, 'On']]} />
     </div>
   )
 }

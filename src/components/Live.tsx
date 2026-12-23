@@ -28,21 +28,28 @@ export function Vehicles({ model }: { model: Model }) {
   const { glyph: size } = model.lay
   return (
     <g className="vehicles">
-      {model.live(now).map(({ id, kind, s: { x, y, o, facing }, vehicle }) => (
-        <Icon
-          key={id}
-          className={`vehicle ${kind}`}
-          kind={kind}
-          x={x}
-          y={y}
-          size={size}
-          scale={vehicle.scale}
-          facing={facing}
-          opacity={o}
-          pointerEvents={o > .3 ? undefined : 'none'}
-          {...tip(vehicle.info)}
-        />
-      ))}
+      {model.live(now).map(({ id, kind, s: { x, y, o, facing, phase }, vehicle }) => {
+        const riding = kind === 'bike' && (phase === 'downhill' || phase === 'uphill') && vehicle.dir !== undefined
+        const mixed = riding && model.tunnel(vehicle.dir!).inTraffic(now, { x, y })
+        const info = mixed ? `${vehicle.info}. Riding in traffic: it's caught up to the cars ahead` : vehicle.info
+        return (
+          <g key={id}>
+            {mixed && <circle className="in-traffic" cx={x} cy={y} r={size * vehicle.scale * .62} />}
+            <Icon
+              className={`vehicle ${kind}`}
+              kind={kind}
+              x={x}
+              y={y}
+              size={size}
+              scale={vehicle.scale}
+              facing={facing}
+              opacity={o}
+              pointerEvents={o > .3 ? undefined : 'none'}
+              {...tip(info)}
+            />
+          </g>
+        )
+      })}
     </g>
   )
 }

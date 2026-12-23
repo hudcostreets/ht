@@ -7,21 +7,21 @@ An interactive visualization of how one of the Holland Tunnel's two lanes in eac
 Everything that moves is a pure function of virtual time `t` (minutes, looping hourly), precomputed when the layout is built. Scrubbing, `?t=` deep links, screenshots and tests are exact.
 
 - `src/lib/kine/`: reusable, domain-free animation primitives (no React):
-  - `pl.ts`: piecewise-linear functions (`PL`: envelopes, running min, `reach`, `integral`, `clamp`) and `Motion` (arc length vs. time: `go`, `hold`, `arrive`, `arriveBy`).
+  - `pl.ts`: piecewise-linear functions (`PL`: envelopes, running min, `reach`, `integral`, `clamp`, composition `f.of(g)`, `inverse`) and `Motion` (arc length vs. time: `go`, `hold`, `arrive`, `arriveBy`).
   - `path.ts`: `Path`, a polyline of attributed vertices; `compile(motion)` gives an exact keyframed `Track`.
   - `track.ts`: `Track<S>` keyframes with a span; `instancesAt(t, period)` shows lifecycles longer than a period twice.
   - `queue.ts`: periodic FIFO (`fifo`) with a release window, headway and batches (the bike pen); `ahead` (when those ahead in line leave: the snake steps).
-  - `follow.ts`: Newell car-following (cars behind the pace car).
-  - `grid.ts`, `frame.ts`: grid slots (row-major or `snake`); local ↔ screen frames (W/b is E/b rotated 180°).
+  - `follow.ts`: Newell car-following, exact on PLs: at a constant free speed (`follow`: cars, officials), or one that varies with position (`followProfile` / `followBound`, via a free-flow travel-time profile: bikes, fast downhill and slow uphill).
+  - `grid.ts`, `frame.ts`: grid slots (row-major or `snake`); local ↔ screen frames (`toScreen` / `toLocal`; W/b is E/b rotated 180°).
   - `clock.ts` / `react.ts`: `Clock` (rAF-driven external store: play/pause/speed/seek) and `useClock(clock, selector)`.
 - `src/model/`: the scheme, built on `kine`:
   - `config.ts`: physical parameters (`DEFAULT_CONFIG`), `schedule()`, time labels.
   - `layout.ts`: pixel layout as a pure function of the drawing's width.
-  - `tunnel.ts`: one direction, in its local frame (`u` along travel from the entrance, `v` right of the median) and tunnel-relative time (0 = pen opens): cars, bikes, pen, zones (`zonesAt`) and space-time regions (`regions`).
-  - `officials.ts`: sweep van and pace car, one loop per hour through both tunnels.
+  - `tunnel.ts`: one direction, in its local frame (`u` along travel from the entrance, `v` right of the median) and tunnel-relative time (0 = pen opens): cars, bikes, pen, the officials' runs (`run(role)`), zones (`zonesAt`, `inTraffic`) and space-time regions (`regions`).
+  - `officials.ts`: lead car (optional), sweep van and pace car, one loop per hour through both tunnels (each tunnel's `run` spliced into the loop).
   - `model.ts`: `Model(layout, config)`: both tunnels + officials; `live(t)` lists what's on screen.
-- `src/components/`: `Viz` (measures width, builds the `Model`), `Scene` (static, memoized), `Live` (`Zones`, `Vehicles`, `Readout`: the per-frame subscribers), `ClockFace`, `Legend`, `Controls` (gear + popover: playback, pen/riders options), `Icons` (SVG vehicle symbols), `Timeline`, `SpaceTime`, `Tip` (one shared floating-ui tooltip; hook in `src/hooks/useTip.ts`).
-- `src/App.tsx`: URL state (`use-prms`: `t` present iff paused; `x` = speed; `pen`, `abreast` when not default) and hotkeys (`use-kbd`).
+- `src/components/`: `Viz` (measures width, builds the `Model`), `Scene` (static, memoized), `Live` (`Zones`, `Vehicles`, `Readout`: the per-frame subscribers), `ClockFace`, `Legend`, `Controls` (gear + popover: playback; pen, riders, traffic, lead car options), `Icons` (SVG vehicle symbols), `Timeline`, `SpaceTime`, `Tip` (one shared floating-ui tooltip; hook in `src/hooks/useTip.ts`).
+- `src/App.tsx`: URL state (`use-prms`: `t` present iff paused; `x` = speed; `pen`, `abreast`, `traffic`, `lead` when not default) and hotkeys (`use-kbd`).
 - `src/clock.ts`: the app's `Clock` singleton.
 
 ## Scheme (defaults, `src/model/config.ts`)
@@ -29,12 +29,14 @@ Everything that moves is a pure function of virtual time `t` (minutes, looping h
 - E/b and W/b run the same schedule, offset 30 mins: E/b's pen opens at :45, W/b's at :15. Tunnel-relative:
   - `[0, 3)`: pen open, bikes enter (released 5/min).
   - `[3, 5)`: buffer; `5`: sweep van enters (12 mph); `10`: pace car enters (20 mph), R-lane cars follow it back in.
-- Cars: 24 mph, 1/min/lane. R-lane cars arriving while it's closed (`[0, 10)`) merge into the L lane on the approach.
+- Cars: 24 mph (`traffic: 'jam'`: 10 mph), 1/min/lane. R-lane cars arriving while it's closed (`[0, 10)`) merge into the L lane on the approach.
+- After the lane closes, everything in it follows the vehicle ahead (Newell): [last car], lead car, bikes (each behind the one `abreast` ahead, at a short gap), sweep, pace car, [cars].
+- `lead` (off by default): a lead car pulls up behind the last car and enters a gap ahead of the first riders, so bikes never reach traffic. Without it, in a jam, bikes outrun the last car downhill and ride among cars (drawn with a red halo).
 - Bikes: 1 every 4 mins, queue in the pen, released through its gate (FIFO); 15 mph downhill (first half), 8 mph uphill.
   - `penQueue`: `snake` (default: a serpentine line, head at the gate, stepping up as those ahead leave) or `slots` (each waits in the next free spot).
   - `abreast`: 1 (default) or 2 (half-size bikes, released and riding in pairs: a car's footprint holds 2×2).
-- Zones (R lane): green (bike space) from the sweep up to a car-speed front leaving the entrance when the pen opens; red (buffer) from the pace car up to the sweep.
-- Sweep and pace wait beside a tunnel's entrance, pull into the R lane's entrance when its pen opens, and turn around through the margins (vertically, never across the lanes).
+- Zones (R lane): green (bike space) from the sweep up to the lead car (or a car-speed front leaving the entrance when the pen opens); red (buffer) from the pace car up to the sweep.
+- Officials wait beside a tunnel's entrance (front to back, one per row outside the R lane), pull into their places in the R lane (the lead car as soon as the last car is a gap ahead; the others when the pen opens), and turn around through the margins (vertically, never across the lanes).
 
 ## Commands
 

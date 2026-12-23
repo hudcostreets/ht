@@ -1,7 +1,7 @@
 import type { Frame, Track, XY } from '../lib/kine'
 import type { Dir } from './config'
 
-export type Kind = 'car' | 'bike' | 'sweep' | 'pace'
+export type Kind = 'car' | 'bike' | 'lead' | 'sweep' | 'pace'
 
 export type Facing = 'right' | 'left'
 

@@ -7,7 +7,7 @@ import { Model } from './model'
 // 930px wide: x0 = 100, L = 730 (so 2mi = 730px; cars 146 px/min, sweep 73, pace 121.67).
 const m = new Model(layout(930))
 const r = (x: number) => Math.round(x * 10) / 10
-const keys = (id: 'sweep' | 'pace') => m[id].track.keys.map(({ t, s }) => [r(t), r(s.x), r(s.y), s.phase, s.facing])
+const keys = (id: 'sweep' | 'pace') => m.official(id).track.keys.map(({ t, s }) => [r(t), r(s.x), r(s.y), s.phase, s.facing])
 
 describe('layout', () => {
   it('scales margins and tunnel length with width', () => {
@@ -99,7 +99,7 @@ describe('zones', () => {
   it('bikes get 6.25% of the space-time, the buffer 2.5%', () => {
     const shares = [m.eb, m.wb].map(T => {
       const { green, red } = T.regions()
-      return [green.area / T.L, red.area / T.L]
+      return [green.area / T.L, red.area / T.L].map(x => Math.round(x * 1e9) / 1e9)
     })
     expect(shares).toEqual([[7.5, 3], [7.5, 3]])
   })
@@ -190,6 +190,112 @@ describe('bikes', () => {
   })
 })
 
+describe('lead car and traffic', () => {
+  const with_ = (cfg: Partial<Config>) => new Model(layout(930), { ...DEFAULT_CONFIG, ...cfg })
+  const lead = with_({ lead: true })
+  const jam = with_({ traffic: 'jam' })
+  const jamLead = with_({ traffic: 'jam', lead: true })
+  const leadKeys = (m: Model) => m.official('lead').track.keys.map(({ t, s }) => [r(t), r(s.x), r(s.y), s.phase, s.facing])
+  const bikes = (m: Model) => m.eb.vehicles.filter(v => v.kind === 'bike')
+  const exits = (m: Model) => bikes(m).map(b => r(b.track.keys.find(k => k.s.phase === 'exit')!.t % 60))
+  /** Each bike's span of (sampled) time riding outside the bike space, i.e. in traffic. */
+  const inTraffic = (m: Model) => {
+    const spans = new Map<string, number[]>()
+    for (let t = 45; t < 75; t += .1) {
+      for (const b of bikes(m)) {
+        for (const { s } of b.track.instancesAt(t, 60)) {
+          if ((s.phase === 'downhill' || s.phase === 'uphill') && m.eb.inTraffic(t, s)) {
+            spans.set(b.id, [...spans.get(b.id) ?? [], r(t)])
+          }
+        }
+      }
+    }
+    return [...spans].map(([id, ts]) => [id, ts[0], ts[ts.length - 1]])
+  }
+
+  it('pulls up behind the last car, enters just ahead of the riders, and loops like the other officials', () => {
+    // [t, x, y, phase, facing]: waits nearest the lane (sweep and pace move out a place), pulls up to the entrance once
+    // the :44 car is a gap ahead, enters a gap ahead of the first riders (at :44.8, 24 mph), out at :49.8; the same at
+    // W/b.
+    expect(leadKeys(lead)).toEqual([
+      [43.9, 65, 275, 'waiting', 'right'],
+      [44.2, 100, 245, 'tunnel', 'right'],
+      [44.8, 100, 245, 'tunnel', 'right'],
+      [49.8, 830, 245, 'turning around', 'right'],
+      [50, 865, 245, 'turning around', 'right'],
+      [51.1, 865, 85, 'waiting', 'left'],
+      [73.9, 865, 85, 'waiting', 'left'],
+      [74.2, 830, 115, 'tunnel', 'left'],
+      [74.8, 830, 115, 'tunnel', 'left'],
+      [79.8, 100, 115, 'turning around', 'left'],
+      [80, 65, 115, 'turning around', 'left'],
+      [81.1, 65, 275, 'waiting', 'right'],
+      [103.9, 65, 275, 'waiting', 'right'],
+    ])
+  })
+
+  it('in flowing traffic, changes nothing for the others; bike space starts at it, a little sooner', () => {
+    // The sweep and pace car wait a place further out (so pull in a little later), but run through the same.
+    const runs = (m: Model) => (['sweep', 'pace'] as const).map(role => m.official(role).track.keys
+      .filter(({ s }) => s.phase === 'tunnel' || s.phase === 'turning around')
+      .map(({ t, s }) => [r(t), r(s.x), r(s.y)]))
+    expect([bikes(lead).map(b => b.info), exits(lead), runs(lead)]).toEqual([bikes(m).map(b => b.info), exits(m), runs(m)])
+    // [green, red] in lane-minutes (7.5 and 3 without it).
+    expect([lead.eb, lead.wb].map(T => Object.values(T.regions()).map(({ area }) => r(area / T.L)))).toEqual([[7.7, 3], [7.7, 3]])
+  })
+
+  it('congested, without one: bikes outrun the 10 mph traffic downhill, and ride among the cars', () => {
+    expect(inTraffic(jam)).toEqual([
+      ['bike-eb-1', 45.5, 56.6],
+      ['bike-eb-2', 46, 56.8],
+      ['bike-eb-3', 46.8, 56.6],
+      ['bike-eb-4', 47.3, 56],
+      ['bike-eb-5', 47.8, 55.3],
+      ['bike-eb-6', 48.6, 54.2],
+      ['bike-eb-7', 49.1, 53.6],
+      ['bike-eb-8', 49.6, 52.9],
+      ['bike-eb-9', 50.4, 51.8],
+      ['bike-eb-10', 50.9, 51.2],
+    ])
+    expect(exits(jam)).toEqual([59.5, 56.6, 56.8, 57.1, 57.2, 57.4, 57.7, 57.8, 58, 58.3, 58.4, 58.6, 58.9, 59, 59.2])
+  })
+
+  it('congested, with one: the lead car trails the last car at 10 mph, and bikes never reach traffic', () => {
+    // Closes up on the :44 car, then follows it out at 10 mph.
+    expect(leadKeys(jamLead).slice(1, 5)).toEqual([
+      [44.5, 100, 245, 'tunnel', 'right'],
+      [44.8, 100, 245, 'tunnel', 'right'],
+      [45, 131.4, 245, 'tunnel', 'right'],
+      [56.5, 830, 245, 'turning around', 'right'],
+    ])
+    expect(inTraffic(jamLead)).toEqual([])
+    // Held to the lead car's 10 mph downhill: out 0.4-1.9 mins later than they'd otherwise get there.
+    expect(exits(jamLead)).toEqual([59.9, 58.5, 58.6, 58.7, 58.8, 58.9, 59, 59.1, 59.2, 59.3, 59.4, 59.5, 59.6, 59.7, 59.8])
+  })
+
+  it('congested: the R lane keeps its order (lead car, bikes, sweep, pace car), with room between', () => {
+    for (const [cfg, mm] of [['jam', jam], ['jam+lead', jamLead], ['jam+lead, 2 abreast', with_({ traffic: 'jam', lead: true, abreast: 2 })]] as const) {
+      const T = mm.eb
+      const u = (s: { x: number, y: number }) => T.frame.toLocal(s).u
+      const off = (role: 'lead' | 'sweep' | 'pace', t: number) => {
+        const s = mm.officials[role]?.track.at(t)
+        return s && (s.phase === 'tunnel' || s.phase === 'queued') ? u(s) : undefined
+      }
+      const bad: string[] = []
+      const gap = mm.lay.queueGap
+      for (let t = 45; t < 65; t += .05) {
+        const riding = bikes(mm).flatMap(b => b.track.instancesAt(t, 60)).map(({ s }) => s)
+          .filter(s => s.phase === 'downhill' || s.phase === 'uphill').map(u)
+        const [lead, sweep, pace] = [off('lead', t), off('sweep', t), off('pace', t)]
+        if (lead !== undefined && riding.some(b => lead - b < gap - 1e-6)) bad.push(`${cfg}: bike near lead car @ ${r(t)}`)
+        if (sweep !== undefined && riding.some(b => b - sweep < gap - 1e-6)) bad.push(`${cfg}: sweep near a bike @ ${r(t)}`)
+        if (sweep !== undefined && pace !== undefined && sweep - pace < gap - 1e-6) bad.push(`${cfg}: pace car near sweep @ ${r(t)}`)
+      }
+      expect(bad).toEqual([])
+    }
+  })
+})
+
 describe('cars', () => {
   const rCars = m.eb.vehicles.filter(v => v.id.startsWith('car-eb-R'))
 
@@ -204,7 +310,7 @@ describe('cars', () => {
   })
 
   it('never close within the queue gap of the vehicle ahead in the R lane', () => {
-    const lane = [m.pace, ...rCars.slice(10)]
+    const lane = [m.official('pace'), ...rCars.slice(10)]
     const gap = m.lay.queueGap
     const tooClose: string[] = []
     for (let t = 45; t < 105; t += .05) {

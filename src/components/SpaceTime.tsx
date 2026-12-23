@@ -53,7 +53,8 @@ export function SpaceTime({ model }: { model: Model }) {
       </p>
       <p className="how-to-read">
         Each row is one lane over an hour: time runs left to right, and position in the tunnel bottom (entrance) to top
-        (exit). Slanted edges are the sweep and pace car moving through; the vertical line is now.
+        (exit). Slanted edges are the {cfg.lead ? 'lead car, sweep' : 'sweep'} and pace car moving through; the
+        vertical line is now.
       </p>
       {width > 0 && <Diagram model={model} width={width} />}
     </div>

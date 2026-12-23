@@ -9,6 +9,7 @@ import type { Facing, Kind } from '../model/types'
 /** Each symbol's viewBox size, and its length relative to a car's. */
 const BOX: Record<Kind, { w: number, h: number, len: number }> = {
   car: { w: 32, h: 18, len: 1 },
+  lead: { w: 32, h: 18, len: 1 },
   pace: { w: 32, h: 18, len: 1 },
   sweep: { w: 32, h: 18, len: 1.05 },
   bike: { w: 24, h: 20, len: .9 },
@@ -53,6 +54,12 @@ export function IconDefs() {
     <defs>
       <symbol id="ht-car" viewBox="0 0 32 18">
         <Sedan body="#e53935" stroke="#7f1d1d" />
+      </symbol>
+      <symbol id="ht-lead" viewBox="0 0 32 18">
+        <Sedan body="#16a34a" stroke="#14532d">
+          <rect x={3} y={9.8} width={26.5} height={1.7} fill="#f0fdf4" />
+          <rect x={16} y={.7} width={4.2} height={1.9} rx={.6} fill="#f59e0b" stroke="#92400e" strokeWidth={.3} />
+        </Sedan>
       </symbol>
       <symbol id="ht-pace" viewBox="0 0 32 18">
         <Sedan body="#f8fafc" stroke="#475569">

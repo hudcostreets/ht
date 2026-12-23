@@ -54,6 +54,12 @@ h2 {
   &.red { fill: var(--red-rect); opacity: .3; }
 }
 
+.in-traffic {
+  fill: #ef4444;
+  opacity: .45;
+  pointer-events: none;
+}
+
 .vehicle {
   text-anchor: middle;
   dominant-baseline: central;
@@ -125,7 +131,7 @@ h2 {
     display: flex;
     align-items: center;
     font-size: 13px;
-    > span { width: 52px; color: var(--text-secondary); }
+    > span { width: 64px; flex-shrink: 0; white-space: nowrap; color: var(--text-secondary); }
     button {
       padding: 3px 8px;
       font-size: 12px;

@@ -1,19 +1,18 @@
 import { type Config, DEFAULT_CONFIG, type Dir } from './config'
 import { type Layout } from './layout'
 import { official } from './officials'
-import { Tunnel } from './tunnel'
+import { type Role, roles, Tunnel } from './tunnel'
 import type { Vehicle, VState } from './types'
 
 export type Live = { id: string, kind: Vehicle['kind'], s: VState, vehicle: Vehicle }
 
-/** Both directions, plus the sweep and pace vehicles they share. Pure function of (config, layout). */
+/** Both directions, plus the officials they share. Pure function of (config, layout). */
 export class Model {
   readonly cfg: Config
   readonly lay: Layout
   readonly eb: Tunnel
   readonly wb: Tunnel
-  readonly sweep: Vehicle
-  readonly pace: Vehicle
+  readonly officials: Partial<Record<Role, Vehicle>>
   readonly vehicles: Vehicle[]
 
   constructor(lay: Layout, cfg: Config = DEFAULT_CONFIG) {
@@ -21,9 +20,15 @@ export class Model {
     this.lay = lay
     this.eb = new Tunnel('eb', cfg, lay)
     this.wb = new Tunnel('wb', cfg, lay)
-    this.sweep = official('sweep', this.eb, this.wb)
-    this.pace = official('pace', this.eb, this.wb)
-    this.vehicles = [...this.wb.vehicles, ...this.eb.vehicles, this.sweep, this.pace]
+    const officials = roles(cfg).map(role => official(role, this.eb, this.wb))
+    this.officials = Object.fromEntries(officials.map(o => [o.kind, o]))
+    this.vehicles = [...this.wb.vehicles, ...this.eb.vehicles, ...officials]
+  }
+
+  official(role: Role): Vehicle {
+    const o = this.officials[role]
+    if (!o) throw new Error(`No ${role} in this config`)
+    return o
   }
 
   tunnel(dir: Dir): Tunnel {
