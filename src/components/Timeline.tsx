@@ -1,4 +1,4 @@
-import { ArrowLeftRight } from 'lucide-react'
+import { ArrowLeftRight, StepForward } from 'lucide-react'
 import { useState } from 'react'
 import { clock } from '../clock'
 import { useClock } from '../lib/kine/react'
@@ -6,7 +6,8 @@ import { type Config, clockLabel, type Dir, mod, schedule } from '../model/confi
 
 const name: Record<Dir, string> = { eb: 'Eastbound', wb: 'Westbound' }
 
-export function Timeline({ cfg }: { cfg: Config }) {
+/** E/b or W/b's phases (click one to go there), and, when `onTour` is given, a button starting the guided tour. */
+export function Timeline({ cfg, onTour }: { cfg: Config, onTour?: () => void }) {
   const [dir, setDir] = useState<Dir>('eb')
   const phases = schedule(cfg)
   const offset = cfg.offsets[dir]
@@ -21,6 +22,7 @@ export function Timeline({ cfg }: { cfg: Config }) {
         <button onClick={() => setDir(d => d === 'eb' ? 'wb' : 'eb')} aria-label="Switch direction">
           <ArrowLeftRight size={14} />
         </button>
+        {onTour && <button className="tour-start" onClick={onTour}><StepForward size={14} /> Step through</button>}
       </div>
       <ul>
         {phases.map(({ label, start, end }, i) => (

@@ -12,9 +12,11 @@ export function resolveOgMeta(url: URL, version: string): OgMeta {
   const view = viewOf(url.searchParams)
   const q = viewQuery(view)
   const s = section(url.searchParams.get(SECTION_KEY))
-  const search = [q, s && `${SECTION_KEY}=${sectionCode(s.id)}`].filter(Boolean).join('&')
+  // The guided tour (`?tour`, a flag), kept in the link
+  const tour = url.searchParams.has('tour')
+  const search = [q, tour && 'tour', s && `${SECTION_KEY}=${sectionCode(s.id)}`].filter(Boolean).join('&')
   return {
-    title: s ? `${s.title} — ${SITE_TITLE}` : SITE_TITLE,
+    title: s ? `${s.title} — ${SITE_TITLE}` : tour ? `Guided tour — ${SITE_TITLE}` : SITE_TITLE,
     url: `${url.origin}/${search ? `?${search}` : ''}`,
     // The asset server ignores `v`, which busts crawler caches when `og.png` is regenerated.
     image: q ? `${url.origin}/og/card.png?${q}&v=${version}` : `${url.origin}/og.png?v=${version}`,

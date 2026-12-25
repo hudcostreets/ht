@@ -50,6 +50,17 @@ describe('link-preview tags', () => {
     })
   })
 
+  it('the guided tour: kept in the link, and named', () => {
+    expect([meta('/?tour'), meta('/?tour=&t=50&p=h')].map(({ title, url, image }) => ({ title, url, image }))).toEqual([
+      { title: `Guided tour — ${SITE_TITLE}`, url: 'https://ht.hccs.dev/?tour', image: 'https://ht.hccs.dev/og.png?v=abcd1234' },
+      {
+        title: `How a bike lane for 10 minutes an hour would work — ${SITE_TITLE}`,
+        url: 'https://ht.hccs.dev/?t=50&tour&p=h',
+        image: 'https://ht.hccs.dev/og/card.png?t=50&v=abcd1234',
+      },
+    ])
+  })
+
   it("a section: its title; unknown codes ignored", () => {
     expect([meta('/?p=l'), meta('/?t=46&p=c'), meta('/?p=zz')].map(({ title, url }) => ({ title, url }))).toEqual([
       { title: `People per lane-minute: bikes, buses, PATH and cars — ${SITE_TITLE}`, url: 'https://ht.hccs.dev/?p=l' },

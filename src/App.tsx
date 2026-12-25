@@ -12,6 +12,7 @@ import { SectionSpy } from './components/SectionSpy'
 import { AboutNumbers, Crossings, HowSection, WardTour, WhySection } from './components/Sections'
 import { SpaceTime } from './components/SpaceTime'
 import { Timeline } from './components/Timeline'
+import { Tour, TourInvite } from './components/Tour'
 import { TipProvider } from './components/Tip'
 import { Viz } from './components/Viz'
 import type { Options, Playback } from './components/Controls'
@@ -21,6 +22,7 @@ import { layout } from './model/layout'
 import { Model } from './model/model'
 import { LINKS } from './numbers'
 import { abreastParam, configOf, leadParam, penParam, speedParam, tParam, trafficParam } from './params'
+import { type Stop, tourStops } from './tour'
 import './App.scss'
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -91,6 +93,56 @@ function useHotkeys({ step }: Playback) {
   })
 }
 
+/**
+ * The guided tour (`?tour`): on, it pauses at each milestone with a toast (`Tour`). A first visit (not an automated
+ * browser's: screenshots stay clean) offers it, until taken or declined.
+ */
+const TOUR_SEEN = 'ht:tour-seen'
+
+function useTour(stops: Stop[], clean: boolean) {
+  const [tour, setTour] = useUrlState('tour', boolParam)
+  // A `?tour` link without a time starts at the beginning.
+  useState(() => {
+    if (tour && !new URLSearchParams(window.location.search).has('t')) {
+      clock.pause()
+      clock.seek(stops[0].t)
+    }
+  })
+  const [invite, setInvite] = useState(() => !tour && !clean && !navigator.webdriver && !localStorage.getItem(TOUR_SEEN))
+  const seen = useCallback(() => {
+    localStorage.setItem(TOUR_SEEN, '1')
+    setInvite(false)
+  }, [])
+  const start = useCallback(() => {
+    seen()
+    clock.pause()
+    clock.seek(stops[0].t, { tween: true })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setTour(true)
+  }, [seen, stops, setTour])
+  const exit = useCallback(() => {
+    setTour(false)
+    if (!reducedMotion()) clock.play()
+  }, [setTour])
+  useActions({
+    'tour:start': {
+      label: 'Guided tour: step through each phase',
+      group: 'Tour',
+      keywords: ['tour', 'guide', 'explain', 'step'],
+      handler: start,
+      enabled: !tour,
+    },
+    'tour:exit': {
+      label: 'End the guided tour',
+      group: 'Tour',
+      defaultBindings: ['escape'],
+      handler: exit,
+      enabled: tour,
+    },
+  })
+  return { tour, invite, start, exit, dismiss: seen }
+}
+
 const CLEAN_W = 840
 
 /** `?clean`'s page: laid out at `CLEAN_W`, scaled to the viewport's width (following resizes: screenshot tools set the
@@ -115,8 +167,10 @@ export default function App() {
   // `?clean`: the title and diagram alone, for share-image captures (`scrns.config.ts`).
   const [clean] = useUrlState('clean', boolParam)
   useHotkeys(playback)
-  // The space-time diagram only uses ratios, so any layout will do.
+  // The space-time diagram only uses ratios, so any layout will do (and the tour's stops are to the tenth of a minute).
   const model = useMemo(() => new Model(layout(1000), cfg), [cfg])
+  const stops = useMemo(() => tourStops(model), [model])
+  const { tour, invite, start, exit, dismiss } = useTour(stops, clean)
   if (clean) {
     return (
       <TipProvider>
@@ -134,7 +188,7 @@ export default function App() {
           <Header />
           <Viz cfg={cfg} playback={playback} options={options} />
           <div className="timeline-and-how">
-            <Timeline cfg={cfg} />
+            <Timeline cfg={cfg} onTour={tour ? undefined : start} />
             <HowSection />
           </div>
           <WhySection />
@@ -165,6 +219,9 @@ export default function App() {
         </footer>
       </div>
       <SectionSpy />
+      {tour
+        ? <Tour stops={stops} period={cfg.period} onExit={exit} />
+        : invite && <TourInvite onStart={start} onDismiss={dismiss} />}
       <AppSpeedDial />
       <Omnibar />
       <SequenceModal />

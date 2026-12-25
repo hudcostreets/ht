@@ -49,6 +49,8 @@ export class Tunnel {
   readonly roles: Role[]
   /** The last car into the R lane before it closes (local u vs. tunnel-relative time). */
   readonly lastCar: PL
+  /** When this hour's first and last riders leave the tunnel (tunnel-relative). */
+  readonly bikesOut: [number, number]
   readonly vehicles: Vehicle[]
   /** Each official's position along the R lane (local u) vs. tunnel-relative time, from when it reaches its place there. */
   private readonly runs: Partial<Record<Role, PL>> = {}
@@ -85,6 +87,7 @@ export class Tunnel {
     this.lastCar = PL.line((n - 1) / cfg.carsPerMin - cfg.period, 0, this.px(carMph(cfg)))
     const lead = cfg.lead ? this.officialRun('lead', this.lastCar) : undefined
     const bikes = this.bikes(lead)
+    this.bikesOut = bikes.out
     const sweep = this.officialRun('sweep', bikes.rear)
     this.officialRun('pace', sweep)
     this.vehicles = [...this.cars(), ...bikes.vehicles]
@@ -297,8 +300,9 @@ export class Tunnel {
     return out
   }
 
-  /** The bikes, and the rearmost one's position in the lane (0 until it enters), for the sweep to follow. */
-  private bikes(lead: PL | undefined): { vehicles: Vehicle[], rear: PL } {
+  /** The bikes, the rearmost one's position in the lane (0 until it enters, for the sweep to follow), and when the first
+   *  and last leave the tunnel. */
+  private bikes(lead: PL | undefined): { vehicles: Vehicle[], rear: PL, out: [number, number] } {
     const { cfg, lay, L, rv, dir, penGrid } = this
     const { period, bikesPerMin, bikesReleasedPerMin, penOpenMins, mph, abreast, penQueue } = cfg
     const { laneH, pen } = lay
@@ -416,7 +420,8 @@ export class Tunnel {
       return this.vehicle(`bike-${dir}-${j}`, 'bike', path, motion, info, 1 / abreast)
     })
     const rear = PL.max([PL.min(lanes.slice(-abreast), 0, 2 * period), PL.const(0)], 0, 2 * period)
-    return { vehicles, rear: settle(rear) }
+    const outs = lanes.map(lane => lane.reach(L)!)
+    return { vehicles, rear: settle(rear), out: [min(...outs), max(...outs)] }
   }
 
   /**

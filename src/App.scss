@@ -141,7 +141,9 @@ h2 {
       border: 1px solid var(--border);
       border-radius: 4px;
       cursor: pointer;
+      &:hover { background: var(--bg-hover); }
     }
+    .tour-start { align-items: center; gap: 4px; margin-left: auto; font-size: .85rem; }
   }
   ul { padding-left: 0; list-style: none; }
   .timeline-item {
@@ -349,3 +351,65 @@ h2 {
 // `use-prms/sections` focuses the section a deep link lands on (`tabindex="-1"`), so Tab continues from there; a section
 // isn't a control, so no ring (as with a native `#id` jump).
 [data-section-target]:focus { outline: none; }
+
+// The guided tour's toast (`Tour.tsx`), and a first visit's invite: bottom center, clear of the speed dial on phones
+.tour {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 20;
+  width: min(520px, calc(100vw - 24px));
+  padding: 10px 14px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+  transform: translateX(-50%);
+  @media (max-width: 600px) {
+    left: 12px;
+    right: 76px;
+    width: auto;
+    transform: none;
+  }
+  .tour-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-muted);
+    font-size: .8rem;
+  }
+  .tour-body { animation: tour-pop .25s ease-out; }
+  h3 { margin: 2px 0 4px; font-size: 1.05rem; }
+  p { margin: 0 0 10px; color: var(--text-secondary); font-size: .9rem; line-height: 1.4; }
+  &.invite p { margin-top: 2px; color: var(--text); }
+  .tour-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    background: none;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    font-size: .85rem;
+    cursor: pointer;
+    &:hover:not(:disabled) { background: var(--bg-hover); }
+    &:disabled { opacity: .4; cursor: default; }
+  }
+  .primary {
+    background: var(--link);
+    border-color: var(--link);
+    color: #fff;
+    &:hover:not(:disabled) { background: var(--link); filter: brightness(1.12); }
+  }
+  .close { padding: 2px; border: 0; color: var(--text-muted); }
+}
+@keyframes tour-pop {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour .tour-body { animation: none; }
+}

@@ -13,7 +13,7 @@ Everything that moves is a pure function of virtual time `t` (minutes, looping h
   - `queue.ts`: periodic FIFO (`fifo`) with a release window, headway and batches (the bike pen); `ahead` (when those ahead in line leave: the snake steps).
   - `follow.ts`: Newell car-following, exact on PLs: at a constant free speed (`follow`: cars, officials), or one that varies with position (`followProfile` / `followBound`, via a free-flow travel-time profile: bikes, fast downhill and slow uphill).
   - `grid.ts`, `frame.ts`: grid slots (row-major or `snake`); local ↔ screen frames (`toScreen` / `toLocal`; W/b is E/b rotated 180°).
-  - `clock.ts` / `react.ts`: `Clock` (rAF-driven external store: play/pause/speed/seek) and `useClock(clock, selector)`.
+  - `clock.ts` / `react.ts`: `Clock` (rAF-driven external store: play/pause/speed/seek, and stops: playback pauses exactly at each) and `useClock(clock, selector)`.
 - `src/model/`: the scheme, built on `kine`:
   - `config.ts`: physical parameters (`DEFAULT_CONFIG`), `schedule()`, time labels.
   - `layout.ts`: pixel layout as a pure function of the drawing's width.
@@ -25,10 +25,11 @@ Everything that moves is a pure function of virtual time `t` (minutes, looping h
 - `src/sections.ts` (DOM-free) + `SectionSpy`: per-section links, `?p=<code>` for the section in view (`use-prms/sections`), so a Worker can unfurl a section link with its title.
 - `src/components/sceneCss.ts`: the diagram's SVG styles, a `<style>` in the `<svg>`: theme variables on the page, resolved colors (`DARK`, checked against `theme.scss`) for share cards.
 - `src/numbers.ts`: every figure the page cites, vendored from NYMTC Hub Bound Travel (via hbt.hccs.dev's `data/`), with links; derived figures spec'd in `numbers.test.ts`.
+- `src/tour.ts` (DOM-free) + `components/Tour.tsx`: the guided tour (`?tour`). `tourStops(model)`: a stop at each milestone of one E/b pulse, then W/b's start, with times from the model (so they follow the options) and what's happening; the clock pauses at each (`Clock.setStops`), and a bottom toast describes the latest (`currentStop`), with Back / Continue (Space) / Done (Esc ends it). A first visit offers it (`TourInvite`; not in automated browsers, so screenshots stay clean; `localStorage` `ht:tour-seen`); the Timeline's "Step through" button and the omnibar start it.
 - `src/params.ts`: the URL params, and `viewOf` / `viewQuery` (query ↔ config and moment), DOM-free so the Worker reads links as the page writes them.
 - `src/og/card.tsx`: a view's 1200×630 share card: the page's own diagram components rendered to a standalone SVG (`renderToStaticMarkup`, clock seeked to `t`), as `?clean` lays it out.
-- `worker/`: the Worker (Workers + static Assets): `meta.ts` rewrites each page view's `og:*` / `twitter:*` tags (section title from `?p=`, `og:image` → `/og/card.png?<canonical view query>&v=<deploy version>`; bare `/` keeps `public/og.png`); `index.ts` serves the card (resvg-wasm, Inter TTFs, edge-cached) and 404s missing `/assets/*`.
-- `src/App.tsx`: URL state (`use-prms`: `t` present iff paused; `x` = speed; `pen`, `abreast`, `traffic`, `lead` when not default; `clean`: the title and diagram alone, laid out at 840px and scaled to the viewport, for share images) and hotkeys (`use-kbd`).
+- `worker/`: the Worker (Workers + static Assets): `meta.ts` rewrites each page view's `og:*` / `twitter:*` tags (section title from `?p=`, `og:image` → `/og/card.png?<canonical view query>&v=<deploy version>`; bare `/` keeps `public/og.png`; `?tour` stays in `og:url`, titled "Guided tour"); `index.ts` serves the card (resvg-wasm, Inter TTFs, edge-cached) and 404s missing `/assets/*`.
+- `src/App.tsx`: URL state (`use-prms`: `t` present iff paused; `x` = speed; `pen`, `abreast`, `traffic`, `lead` when not default; `tour`: the guided tour; `clean`: the title and diagram alone, laid out at 840px and scaled to the viewport, for share images) and hotkeys (`use-kbd`).
 - `src/clock.ts`: the app's `Clock` singleton.
 
 ## Scheme (defaults, `src/model/config.ts`)
