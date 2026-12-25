@@ -13,16 +13,16 @@ export function LaneRates() {
   const top = max(...rates.map(({ rate }) => typeof rate === 'number' ? rate : rate[1]))
   const { riders, hollandMins } = pulse()
   return (
-    <div id="lanes" className="appendix-section lanes">
+    <div id="lanes" className="appendix-section hbars-section lanes">
       <h2>People per lane-minute</h2>
       <p className="subtitle">NJ→NY, 8–9am, 2024; bikes at the <A href="#wt">Ward Tour</A>'s pace</p>
-      <div className="lane-rates" role="list">
+      <div className="hbars" role="list">
         {rates.map(({ label, rate, note, bike }) => {
           const [lo, hi] = typeof rate === 'number' ? [rate, rate] : rate
           return (
             <div
               key={label}
-              className={`row${bike ? ' bike' : ''}`}
+              className={`row${bike ? ' hi' : ''}`}
               role="listitem"
               aria-label={`${label}: ${show(rate)} people per lane-minute (${note})`}
               {...tip(<><b>{label}</b>: {show(rate)} people per lane-minute<br />{note}</>)}

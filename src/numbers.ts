@@ -5,6 +5,8 @@
  * people entering Manhattan below 60th St in the inbound peak hour, 8–9am.
  */
 
+const { max, min } = Math
+
 export const LINKS = {
   hbt: 'https://hbt.hccs.dev',
   hbtMap: 'https://hbt.hccs.dev/?p=m',
@@ -39,10 +41,31 @@ export const HOLLAND_BUS_RIDERS = { 2019: 1_606, 2024: 496 } as const
 /** Bikes entering Manhattan below 60th St, 2024. None cross the Hudson: below the GWB, no crossing allows them. */
 export const CBD_BIKES = { peak: 4_492, day: 48_752 } as const
 
-/** Square feet per PATH rider entering Manhattan, 8–9am, 2024: the least room of any train into the CBD. */
-export const PATH_SQ_FT = 4.67
+export interface Room {
+  /** hbt.hccs.dev's: sector, then line. */
+  label: string
+  kind: 'path' | 'subway' | 'rail'
+  sqFt: number
+}
+
+/** Square feet of train floor per rider entering Manhattan below 60th St, 8–9am, 2024, least room first (Hub Bound
+ *  Travel, via hbt.hccs.dev's `crowding.json`). Trains only: buses, ferries and the Roosevelt Island tram left out. */
+export const ROOM_PER_RIDER: readonly Room[] = [
+  { label: 'PATH', kind: 'path', sqFt: 4.67 },
+  { label: 'Queens subway', kind: 'subway', sqFt: 6.25 },
+  { label: 'NJ rail', kind: 'rail', sqFt: 6.41 },
+  { label: '60th St subway express', kind: 'subway', sqFt: 6.75 },
+  { label: 'Brooklyn subway', kind: 'subway', sqFt: 7.58 },
+  { label: 'Queens rail', kind: 'rail', sqFt: 7.66 },
+  { label: '60th St subway local', kind: 'subway', sqFt: 7.84 },
+  { label: '60th St rail', kind: 'rail', sqFt: 8.21 },
+]
+
+/** Square feet per PATH rider: the least room of any train into Manhattan. */
+export const PATH_SQ_FT = ROOM_PER_RIDER.find(r => r.kind === 'path')!.sqFt
+const subwaySqFt = ROOM_PER_RIDER.filter(r => r.kind === 'subway').map(r => r.sqFt)
 /** The same, for subway riders (by sector and express / local): the least and most room. */
-export const SUBWAY_SQ_FT = [6.25, 7.84] as const
+export const SUBWAY_SQ_FT = [min(...subwaySqFt), max(...subwaySqFt)] as const
 
 /** The JC Ward Tour: ~2,000 riders in 5 minutes, on 1–2 car lanes. */
 export const WARD_TOUR = { riders: 2_000, mins: 5, lanes: [1, 2] } as const

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { HOLLAND_BUS_RIDERS, hollandPeople, hollandPerLane, laneRates, NJ_NY, pct, pulse } from './numbers'
+import {
+  HOLLAND_BUS_RIDERS, hollandPeople, hollandPerLane, laneRates, NJ_NY, PATH_SQ_FT, pct, pulse, ROOM_PER_RIDER, SUBWAY_SQ_FT,
+} from './numbers'
 
 const r1 = (x: number) => Math.round(x * 10) / 10
 
@@ -21,6 +23,11 @@ describe('cited figures', () => {
       ['Downtown PATH (one track)', 236.9],
       ['Holland Tunnel lane', 28.4],
     ])
+  })
+
+  it('room per rider: PATH has the least of any train, least first', () => {
+    const sqFt = ROOM_PER_RIDER.map(r => r.sqFt)
+    expect([PATH_SQ_FT, SUBWAY_SQ_FT, [...sqFt].sort((a, b) => a - b)]).toEqual([4.67, [6.25, 7.84], sqFt])
   })
 
   it('a 3-minute pulse at the Ward Tour pace carries what a Holland lane does in 21–42 minutes', () => {

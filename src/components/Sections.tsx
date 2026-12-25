@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useTip } from '../hooks/useTip'
 import {
   CBD_BIKES, fmt, HOLLAND_BUS_RIDERS, hollandPeople, hollandPerLane, LINKS, NJ_NY, PATH_SQ_FT, pct, SUBWAY_SQ_FT,
   WARD_TOUR,
@@ -31,26 +32,28 @@ export function HowSection() {
   )
 }
 
-/** Headline figures: NJ→NY (bikes: every direction), 8–9am, 2024. */
+/** Headline figures: NJ→NY (bikes: every direction), 8–9am, 2024. Each jumps to its section below, or (bikes, which
+ *  have none) opens hbt.hccs.dev's hourly counts. */
 function Stats() {
+  const tip = useTip()
   const tiles = [
     {
       value: pct(hollandPeople, NJ_NY.people),
       label: 'of people crossing from NJ use the Holland Tunnel',
       note: `${fmt(hollandPeople)} of ${fmt(NJ_NY.people)}`,
-      href: LINKS.hbtMap,
+      href: '#crossings',
     },
     {
       value: fmt(hollandPerLane),
       label: 'people per Holland Tunnel lane',
       note: `Lincoln's one bus lane: ${fmt(NJ_NY.lincolnBus.riders)}`,
-      href: LINKS.hbtChart,
+      href: '#lanes',
     },
     {
       value: `${PATH_SQ_FT} sq ft`,
       label: 'of floor per PATH rider: the most crowded train into Manhattan',
       note: `subway riders: ${SUBWAY_SQ_FT.map(x => x.toFixed(1)).join('–')}`,
-      href: LINKS.hbtCrowding,
+      href: '#crowding',
     },
     {
       value: fmt(CBD_BIKES.peak),
@@ -62,13 +65,21 @@ function Stats() {
   return (
     <div className="stats-row">
       <div className="tiles">
-        {tiles.map(({ value, label, note, href }) => (
-          <a key={label} className="tile" href={href} target="_blank" rel="noopener noreferrer">
+        {tiles.map(({ value, label, note, href }) => {
+          const body = <>
             <span className="value">{value}</span>
             <span className="label">{label}</span>
             <span className="note">{note}</span>
-          </a>
-        ))}
+          </>
+          return href.startsWith('#')
+            ? <a key={label} className="tile" href={href}>{body}</a>
+            : (
+              <a key={label} className="tile" href={href} target="_blank" rel="noopener noreferrer" {...tip('Hourly counts, by mode, at hbt.hccs.dev')}>
+                {body}
+                <span className="ext" aria-hidden>↗</span>
+              </a>
+            )
+        })}
       </div>
       <p className="caption">
         8–9am on a fall 2024 weekday. Source: <A href={LINKS.nymtc}>NYMTC Hub Bound Travel</A>, via <A href={LINKS.hbt}>hbt.hccs.dev</A>
@@ -89,9 +100,9 @@ export function WhySection() {
         <li>It should be possible to walk or bike between Hudson County and NYC (it's not, today: no bridge or tunnel allows bikes below the GWB, ~9 miles north)</li>
         <li>No one has a plan to make it possible within 10 years (not acceptable)</li>
         <li><A href="#lanes">Bikes can transport more people per lane-minute than cars</A>, deserve a little time to do so</li>
-        <li>This will help alleviate <A href={LINKS.hbtCrowding}>PATH overcrowding</A> (<A href={LINKS.pathPhotos}>photos</A>), reduce (e)bikes on crowded PATH trains</li>
+        <li>This will help alleviate <A href="#crowding">PATH overcrowding</A> (<A href={LINKS.pathPhotos}>photos</A>), reduce (e)bikes on crowded PATH trains</li>
         <li>
-          <A href={LINKS.hbtChart}>The Holland Tunnel is the worst-performing Hudson River crossing</A>: {(holland.carRiders / holland.cars).toFixed(1)} people
+          <A href="#crossings">The Holland Tunnel is the worst-performing Hudson River crossing</A>: {(holland.carRiders / holland.cars).toFixed(1)} people
           per car, and {round(100 * busDrop)}% fewer peak-hour bus riders than in 2019
         </li>
         <li><A href={LINKS.panynj}>The Port Authority should start piloting this on weekends</A></li>
@@ -106,7 +117,7 @@ export function Crossings() {
   const { holland } = NJ_NY
   return (
     <div id="crossings" className="appendix-section crossings">
-      <h2>Appendix: crossing the Hudson, 8–9am</h2>
+      <h2>Crossing the Hudson, 8–9am</h2>
       <p>
         The Holland Tunnel carries {pct(hollandPeople, NJ_NY.people)} of the people crossing from NJ in the morning
         peak: {fmt(hollandPeople)} of {fmt(NJ_NY.people)}, at {(holland.carRiders / holland.cars).toFixed(1)} people per
@@ -153,7 +164,7 @@ export function AboutNumbers() {
           {' '}{fmt(NJ_NY.lincolnBus.riders)} bus riders, through its one exclusive bus lane (the XBL); downtown PATH's
           {' '}{fmt(NJ_NY.downtownPath)} riders, through one track.
         </li>
-        <li>Crowding: square feet of train floor per rider entering Manhattan, also from Hub Bound Travel.</li>
+        <li>Room per rider: square feet of train floor per rider entering Manhattan, also from Hub Bound Travel (trains only: buses, ferries and the Roosevelt Island tram are left out).</li>
         <li>
           Bikes: ~{fmt(WARD_TOUR.riders)} riders in {WARD_TOUR.mins} minutes on {WARD_TOUR.lanes.join('–')} car lanes, at
           {' '}<A href={LINKS.wardTour}>the Jersey City Ward Tour</A> (<A href={LINKS.wardTourVideo}>video</A>). An organized
@@ -186,7 +197,7 @@ export function WardTour() {
   return (
     <div id="wt" className="appendix-section with-video">
       <div className="text-content">
-        <h2>Appendix: more bikes than cars per lane-minute</h2>
+        <h2>More bikes than cars per lane-minute</h2>
         <p>
           <A href={LINKS.wardTourVideo}>Here's</A> 2,000 cyclists using 1-2 car lanes in 5 minutes
           (during <A href={LINKS.wardTour}>the Jersey City Ward Tour</A>).

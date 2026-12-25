@@ -6,6 +6,7 @@ import { clock } from './clock'
 import { Header } from './components/Header'
 import { HccsLogo } from './components/HccsLogo'
 import { GitHubIcon } from './components/SDIcons'
+import { Crowding } from './components/Crowding'
 import { LaneRates } from './components/LaneRates'
 import { SectionSpy } from './components/SectionSpy'
 import { AboutNumbers, Crossings, HowSection, WardTour, WhySection } from './components/Sections'
@@ -140,6 +141,7 @@ export default function App() {
           <LaneRates />
           <WardTour />
           <Crossings />
+          <Crowding />
           <div id="spacetime" className="appendix-section">
             <SpaceTime model={model} />
           </div>

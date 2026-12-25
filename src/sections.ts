@@ -17,6 +17,7 @@ export const SECTIONS: readonly Section[] = [
   { id: 'lanes', code: 'l', title: 'People per lane-minute: bikes, buses, PATH and cars' },
   { id: 'wt', code: 'v', title: 'More bikes than cars per lane-minute: the Jersey City Ward Tour' },
   { id: 'crossings', code: 'c', title: 'Crossing the Hudson from NJ, 8–9am' },
+  { id: 'crowding', code: 'r', title: 'Room per rider: PATH is the most crowded train into Manhattan' },
   { id: 'spacetime', code: 's', title: 'Space-time diagram: who gets each lane, when' },
   { id: 'numbers', code: 'n', title: 'About these numbers' },
 ]
