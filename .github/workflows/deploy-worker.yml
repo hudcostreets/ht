@@ -1,7 +1,7 @@
 name: Deploy Worker (ht-www)
 
-# Workers + static Assets (`wrangler.jsonc`, `worker/`): the SPA plus per-view link previews. Serves
-# `ht-www.<subdomain>.workers.dev` alongside GitHub Pages (`www.yml`) until `ht.hccs.dev` moves here.
+# Workers + static Assets (`wrangler.jsonc`, `worker/`): the SPA plus per-view link previews.
+# Serves `ht.hccs.dev` (custom domain) and `ht-www.hccs-ctbk.workers.dev`.
 on:
   push:
     branches: [main]

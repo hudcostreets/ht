@@ -1,6 +1,6 @@
 # Holland Tunnel Bike Lane Concept Visualization
 
-An interactive visualization of how one of the Holland Tunnel's two lanes in each direction could carry bikes for ~10 minutes of each hour. In each direction, the right (R) lane alternates between car and bike access on a schedule; the left (L) lane always carries cars. Live at https://ht.hccs.dev (GitHub Pages, moving to a Cloudflare Worker: `ht-www` on `workers.dev` until cutover; see `wrangler.jsonc`).
+An interactive visualization of how one of the Holland Tunnel's two lanes in each direction could carry bikes for ~10 minutes of each hour. In each direction, the right (R) lane alternates between car and bike access on a schedule; the left (L) lane always carries cars. Live at https://ht.hccs.dev, served by a Cloudflare Worker (`ht-www`, Workers + static Assets; `wrangler.jsonc`), deployed on push to `main` (`.github/workflows/deploy-worker.yml`).
 
 ## Architecture
 
