@@ -46,7 +46,7 @@ function arrange(model: Model) {
  * The animated diagram. Sized to its container: the model is rebuilt (in pixels) when the width changes, and only
  * the live layers (zones, vehicles, clock hand, readout) re-render per frame.
  */
-export function Viz({ cfg, playback, options }: { cfg: Config, playback: Playback, options: Options }) {
+export function Viz({ cfg, playback, options, clean }: { cfg: Config, playback: Playback, options: Options, clean?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const width = useWidth(ref)
   const model = useMemo(() => width ? new Model(layout(width), cfg) : undefined, [width, cfg])
@@ -59,7 +59,7 @@ export function Viz({ cfg, playback, options }: { cfg: Config, playback: Playbac
           <Scene model={model} />
           <Zones model={model} />
           <Legend {...a.legend} />
-          <Controls {...a.gear} playback={playback} options={options} />
+          {!clean && <Controls {...a.gear} playback={playback} options={options} />}
           <ClockFace cfg={model.cfg} {...a.clock} />
           <Readout {...a.readout} />
           <Vehicles model={model} />

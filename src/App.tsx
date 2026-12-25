@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { LookupModal, Omnibar, SequenceModal, ShortcutsModal, useActionPair, useActions } from 'use-kbd'
 import { boolParam, enumParam, floatParam, intParam, type Param, useUrlState } from 'use-prms'
 import { AppSpeedDial } from './AppSpeedDial'
@@ -104,12 +104,42 @@ function useHotkeys({ step }: Playback) {
   })
 }
 
+const CLEAN_W = 840
+
+/** `?clean`'s page: laid out at `CLEAN_W`, scaled to the viewport's width (following resizes: screenshot tools set the
+ *  viewport after loading). */
+function Clean({ children }: { children: ReactNode }) {
+  const [vw, setVw] = useState(window.innerWidth)
+  useEffect(() => {
+    const onResize = () => setVw(window.innerWidth)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return (
+    <div className="page clean" style={{ width: CLEAN_W, transform: `scale(${vw / CLEAN_W})` }}>
+      <main>{children}</main>
+    </div>
+  )
+}
+
 export default function App() {
   const playback = usePlayback()
   const [options, cfg] = useOptions()
+  // `?clean`: the title and diagram alone, for share-image captures (`scrns.config.ts`).
+  const [clean] = useUrlState('clean', boolParam)
   useHotkeys(playback)
   // The space-time diagram only uses ratios, so any layout will do.
   const model = useMemo(() => new Model(layout(1000), cfg), [cfg])
+  if (clean) {
+    return (
+      <TipProvider>
+        <Clean>
+          <Header />
+          <Viz cfg={cfg} playback={playback} options={options} clean />
+        </Clean>
+      </TipProvider>
+    )
+  }
   return (
     <TipProvider>
       <div className="page">

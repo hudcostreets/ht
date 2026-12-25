@@ -388,3 +388,9 @@ h2 {
 }
 
 .footer .sources { color: var(--text-muted); font-size: 13px; }
+
+// `?clean` (share-image captures): laid out at a fixed width, scaled to the viewport.
+.page.clean {
+  transform-origin: 0 0;
+  main { max-width: none; padding: 16px 100px 0; }
+}

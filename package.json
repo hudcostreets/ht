@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "shots": "scripts/shots.mjs"
+    "shots": "scripts/shots.mjs",
+    "scrns": "scrns"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
@@ -32,6 +33,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.1",
     "sass-embedded": "^1.89.2",
+    "scrns": "0.4.0",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.77.0",
     "vite": "^7.0.4",

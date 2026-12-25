@@ -28,6 +28,16 @@ Optional: convert to JPEG (`public/og.jpg`, `sips -s format jpeg -s formatOption
 - Set the GitHub repo social preview (Settings → Social preview) to the new 1200×630 image.
 - Fix that spec's "Current state" / "Done" once this lands, or fold it into this one.
 
+## Done
+
+- `?clean` (`App.tsx`): just the title and diagram (no gear, sections, SpeedDial or modals), laid out at 840px and scaled to the viewport's width, following resizes (scrns sets the viewport after loading). `useWidth` now measures layout width, so the transform doesn't feed back into the layout.
+- `scrns.config.ts` (`scrns` 0.4.0, a dev dependency): `scrns -h 3173 -o public -i '^og$'` writes `public/og.png`, 1200×630, dark, at `?clean&t=52`: E/b riders straddling the NJ | NY line in the green bike space, the sweep van behind them, the pace car waiting at the entrance; both directions, the divider, the legend and the clock in frame.
+- `index.html`: `og:image:width` / `og:image:height` / `og:image:alt`, and `twitter:image:alt`.
+- Kept `og.png` (not `og.jpg`), so hccs.dev's link still works. The png is 113 KB.
+- Favicon (from `og-image-and-favicon.md`): `index.html` links `favicon.svg` first (`favicon.ico` stays as the fallback), and a 180×180 `apple-touch-icon.png` (the SVG on the page background, padded).
+
+Left: the GitHub repo's social preview (Settings → Social preview) can only be set in GitHub's UI.
+
 ## Verify
 
 - `sips -g pixelWidth -g pixelHeight public/og.png` → 1200 × 630

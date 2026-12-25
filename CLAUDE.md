@@ -21,7 +21,9 @@ Everything that moves is a pure function of virtual time `t` (minutes, looping h
   - `officials.ts`: lead car (optional), sweep van and pace car, one loop per hour through both tunnels (each tunnel's `run` spliced into the loop).
   - `model.ts`: `Model(layout, config)`: both tunnels + officials; `live(t)` lists what's on screen.
 - `src/components/`: `Viz` (measures width, builds the `Model`), `Scene` (static, memoized), `Live` (`Zones`, `Vehicles`, `Readout`: the per-frame subscribers), `ClockFace`, `Legend`, `Controls` (gear + popover: playback; pen, riders, traffic, lead car options), `Icons` (SVG vehicle symbols), `Timeline`, `SpaceTime`, `Tip` (one shared floating-ui tooltip; hook in `src/hooks/useTip.ts`).
-- `src/App.tsx`: URL state (`use-prms`: `t` present iff paused; `x` = speed; `pen`, `abreast`, `traffic`, `lead` when not default) and hotkeys (`use-kbd`).
+- `src/components/Sections.tsx` (How, Why with headline stat tiles, the Ward Tour clip, the `Crossings` appendix: hbt.hccs.dev's NJ→NY chart image and click-to-load map iframe, `AboutNumbers`) and `LaneRates.tsx` (people per lane-minute bars).
+- `src/numbers.ts`: every figure the page cites, vendored from NYMTC Hub Bound Travel (via hbt.hccs.dev's `data/`), with links; derived figures spec'd in `numbers.test.ts`.
+- `src/App.tsx`: URL state (`use-prms`: `t` present iff paused; `x` = speed; `pen`, `abreast`, `traffic`, `lead` when not default; `clean`: the title and diagram alone, laid out at 840px and scaled to the viewport, for share images) and hotkeys (`use-kbd`).
 - `src/clock.ts`: the app's `Clock` singleton.
 
 ## Scheme (defaults, `src/model/config.ts`)
@@ -47,6 +49,7 @@ pnpm test         # vitest (node env, configured in vite.config.ts)
 pnpm lint
 pnpm build
 scripts/shots.mjs [-d 'Pixel 7'] [-t light] [-f] [-o dir] [-p prefix] <min>...  # Playwright screenshots (dev server must be up)
+pnpm scrns -h 3173 -o public -i '^og$'  # share image → public/og.png (1200×630, `?clean&t=52`; `scrns.config.ts`)
 ```
 
 ## Notes
