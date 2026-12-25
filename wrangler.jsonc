@@ -1,0 +1,32 @@
+// FE on Workers + static Assets, replacing GitHub Pages: the SPA, plus per-view link previews (`worker/index.ts`).
+// Deploy with `pnpm deploy:worker`, which builds `dist/` first; a bare `wrangler deploy` ships whatever `dist/` holds.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ht-www",
+  "main": "worker/index.ts",
+  // For every file the Worker bundles, `src/` included (`jsx: react-jsx`).
+  "tsconfig": "./worker/tsconfig.json",
+  "compatibility_date": "2026-12-01",
+  // HCCS (as hbt's `www/wrangler.jsonc`).
+  "account_id": "2363642879f18d37d52dca114059937e",
+  "workers_dev": true,
+  // At cutover from GitHub Pages (delete the `ht.hccs.dev` CNAME first; CF then creates the record and cert):
+  // "routes": [{ "pattern": "ht.hccs.dev", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // The page (for `og:*` rewriting), share cards, and hashed `/assets/*` (so a missing one is a 404, not
+    // `index.html`). Other static files go to the asset server directly.
+    "run_worker_first": ["/", "/og/*", "/assets/*"],
+  },
+  // Inter, for share cards' text (resvg reads TTF / OTF).
+  "rules": [
+    { "type": "Data", "globs": ["**/*.ttf"], "fallthrough": true },
+  ],
+  // `env.CF_VERSION_METADATA.id` versions share-card URLs, so each deploy busts caches.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "observability": { "enabled": true },
+  // Vite is on 3173.
+  "dev": { "port": 3174 },
+}

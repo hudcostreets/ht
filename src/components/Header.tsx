@@ -1,3 +1,6 @@
+export const TITLE = 'The Holland Tunnel should have a bike lane'
+export const SUBTITLE = '(for 10mins per hour)'
+
 export function Header() {
   return (
     <header>
@@ -6,7 +9,7 @@ export function Header() {
         textAlign: 'left',
         color: 'var(--text)',
         fontSize: '1.8rem',
-      }}>The Holland Tunnel should have a bike lane</h1>
+      }}>{TITLE}</h1>
       <h2 style={{
         margin: 0,
         fontSize: '1.2rem',
@@ -18,7 +21,7 @@ export function Header() {
         zIndex: 10,
         backgroundColor: 'var(--bg)',
         paddingRight: '10px',
-      }}>(for 10mins per hour)</h2>
+      }}>{SUBTITLE}</h2>
     </header>
   )
 }
