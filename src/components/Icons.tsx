@@ -31,20 +31,20 @@ function Wheel({ cx, cy }: { cx: number, cy: number }) {
   )
 }
 
-const SEDAN = 'M2.8 14.2C2 14.2 1.4 13.6 1.5 12.8L1.9 9.6C2.1 8.5 2.9 7.9 4 7.8L9.6 7.4L12.9 3.4C13.5 2.8 14.3 2.5 15.2 2.5L21.4 2.5C22.4 2.5 23.3 2.9 23.9 3.7L26.9 7.6C29.1 8 30.5 8.9 30.8 10.5L31 12.6C31.1 13.5 30.6 14.2 29.8 14.2Z'
+const SEDAN = 'M29.2 14.2C30 14.2 30.6 13.6 30.5 12.8L30.1 9.6C29.9 8.5 29.1 7.9 28 7.8L22.4 7.4L19.1 3.4C18.5 2.8 17.7 2.5 16.8 2.5L10.6 2.5C9.6 2.5 8.7 2.9 8.1 3.7L5.1 7.6C2.9 8 1.5 8.9 1.2 10.5L1 12.6C0.9 13.5 1.4 14.2 2.2 14.2Z'
 
 function Sedan({ body, stroke, children }: { body: string, stroke: string, children?: React.ReactNode }) {
   return (
     <>
       <rect width={32} height={18} fill="transparent" />
       <path d={SEDAN} fill={body} stroke={stroke} strokeWidth={.6} />
-      <path d="M11.7 7.2L14.3 4.1C14.5 3.95 14.7 3.9 15 3.9L19.6 3.9L19.6 7.2Z" fill={GLASS} />
-      <path d="M20.6 3.9L21.9 3.9C22.4 3.9 22.8 4.1 23.1 4.5L25.3 7.2L20.6 7.2Z" fill={GLASS} />
+      <path d="M20.3 7.2L17.7 4.1C17.5 3.95 17.3 3.9 17 3.9L12.4 3.9L12.4 7.2Z" fill={GLASS} />
+      <path d="M11.4 3.9L10.1 3.9C9.6 3.9 9.2 4.1 8.9 4.5L6.7 7.2L11.4 7.2Z" fill={GLASS} />
       {children}
       <rect x={29.2} y={9.3} width={1.6} height={1.3} rx={.5} fill="#fde68a" />
       <rect x={1.6} y={9.4} width={1.1} height={1.5} rx={.4} fill="#fca5a5" />
-      <Wheel cx={8} cy={14.2} />
-      <Wheel cx={24.6} cy={14.2} />
+      <Wheel cx={7.4} cy={14.2} />
+      <Wheel cx={24} cy={14.2} />
     </>
   )
 }
@@ -57,15 +57,15 @@ export function IconDefs() {
       </symbol>
       <symbol id="ht-lead" viewBox="0 0 32 18">
         <Sedan body="#16a34a" stroke="#14532d">
-          <rect x={3} y={9.8} width={26.5} height={1.7} fill="#f0fdf4" />
-          <rect x={16} y={.7} width={4.2} height={1.9} rx={.6} fill="#f59e0b" stroke="#92400e" strokeWidth={.3} />
+          <rect x={2.5} y={9.8} width={26.5} height={1.7} fill="#f0fdf4" />
+          <rect x={11.8} y={.7} width={4.2} height={1.9} rx={.6} fill="#f59e0b" stroke="#92400e" strokeWidth={.3} />
         </Sedan>
       </symbol>
       <symbol id="ht-pace" viewBox="0 0 32 18">
         <Sedan body="#f8fafc" stroke="#475569">
-          <rect x={3} y={9.8} width={26.5} height={1.7} fill="#1d4ed8" />
-          <rect x={15.4} y={.9} width={2.7} height={1.7} rx={.4} fill="#ef4444" />
-          <rect x={18.1} y={.9} width={2.7} height={1.7} rx={.4} fill="#3b82f6" />
+          <rect x={2.5} y={9.8} width={26.5} height={1.7} fill="#1d4ed8" />
+          <rect x={13.9} y={.9} width={2.7} height={1.7} rx={.4} fill="#ef4444" />
+          <rect x={11.2} y={.9} width={2.7} height={1.7} rx={.4} fill="#3b82f6" />
         </Sedan>
       </symbol>
       <symbol id="ht-sweep" viewBox="0 0 32 18">
