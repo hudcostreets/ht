@@ -6,7 +6,8 @@ import { clock } from './clock'
 import { Header } from './components/Header'
 import { HccsLogo } from './components/HccsLogo'
 import { GitHubIcon } from './components/SDIcons'
-import { HowSection, WardTour, WhySection } from './components/Sections'
+import { LaneRates } from './components/LaneRates'
+import { AboutNumbers, Crossings, HowSection, WardTour, WhySection } from './components/Sections'
 import { SpaceTime } from './components/SpaceTime'
 import { Timeline } from './components/Timeline'
 import { TipProvider } from './components/Tip'
@@ -16,6 +17,7 @@ import { useClock } from './lib/kine/react'
 import { type Config, DEFAULT_CONFIG, PEN_QUEUES, TRAFFICS } from './model/config'
 import { layout } from './model/layout'
 import { Model } from './model/model'
+import { LINKS } from './numbers'
 import './App.scss'
 
 /** `?t=46.5`: present iff paused (deep links show a fixed moment); tenths of a minute. */
@@ -119,10 +121,13 @@ export default function App() {
             <HowSection />
           </div>
           <WhySection />
+          <LaneRates />
           <WardTour />
+          <Crossings />
           <div id="spacetime" className="appendix-section">
             <SpaceTime model={model} />
           </div>
+          <AboutNumbers />
         </main>
         <footer className="footer">
           <div className="socials">
@@ -133,6 +138,11 @@ export default function App() {
             <a href="https://hudcostreets.org" target="_blank" rel="noopener noreferrer">Hudson County Complete Streets</a>
             <br />
             <a href="https://github.com/hudcostreets/ht" target="_blank" rel="noopener noreferrer">Code on GitHub</a>
+            <br />
+            <span className="sources">
+              Data: <a href={LINKS.nymtc} target="_blank" rel="noopener noreferrer">NYMTC Hub Bound Travel</a>, via
+              {' '}<a href={LINKS.hbt} target="_blank" rel="noopener noreferrer">hbt.hccs.dev</a> (<a href="#numbers">about</a>)
+            </span>
           </div>
         </footer>
       </div>
