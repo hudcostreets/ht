@@ -7,6 +7,7 @@ import { Header } from './components/Header'
 import { HccsLogo } from './components/HccsLogo'
 import { GitHubIcon } from './components/SDIcons'
 import { LaneRates } from './components/LaneRates'
+import { SectionSpy } from './components/SectionSpy'
 import { AboutNumbers, Crossings, HowSection, WardTour, WhySection } from './components/Sections'
 import { SpaceTime } from './components/SpaceTime'
 import { Timeline } from './components/Timeline'
@@ -176,6 +177,7 @@ export default function App() {
           </div>
         </footer>
       </div>
+      <SectionSpy />
       <AppSpeedDial />
       <Omnibar />
       <SequenceModal />

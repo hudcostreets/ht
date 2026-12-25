@@ -22,6 +22,7 @@ Everything that moves is a pure function of virtual time `t` (minutes, looping h
   - `model.ts`: `Model(layout, config)`: both tunnels + officials; `live(t)` lists what's on screen.
 - `src/components/`: `Viz` (measures width, builds the `Model`), `Scene` (static, memoized), `Live` (`Zones`, `Vehicles`, `Readout`: the per-frame subscribers), `ClockFace`, `Legend`, `Controls` (gear + popover: playback; pen, riders, traffic, lead car options), `Icons` (SVG vehicle symbols), `Timeline`, `SpaceTime`, `Tip` (one shared floating-ui tooltip; hook in `src/hooks/useTip.ts`).
 - `src/components/Sections.tsx` (How, Why with headline stat tiles, the Ward Tour clip, the `Crossings` appendix: hbt.hccs.dev's NJ→NY chart image and click-to-load map iframe, `AboutNumbers`) and `LaneRates.tsx` (people per lane-minute bars).
+- `src/sections.ts` (DOM-free) + `SectionSpy`: per-section links, `?p=<code>` for the section in view (`use-prms/sections`), so a Worker can unfurl a section link with its title.
 - `src/numbers.ts`: every figure the page cites, vendored from NYMTC Hub Bound Travel (via hbt.hccs.dev's `data/`), with links; derived figures spec'd in `numbers.test.ts`.
 - `src/App.tsx`: URL state (`use-prms`: `t` present iff paused; `x` = speed; `pen`, `abreast`, `traffic`, `lead` when not default; `clean`: the title and diagram alone, laid out at 840px and scaled to the viewport, for share images) and hotkeys (`use-kbd`).
 - `src/clock.ts`: the app's `Clock` singleton.

@@ -19,7 +19,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "use-kbd": "^0.13.0",
-    "use-prms": "^0.5.0"
+    "use-prms": "^0.6.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

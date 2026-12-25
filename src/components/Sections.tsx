@@ -14,7 +14,7 @@ export function A({ href, children }: { href: string, children: ReactNode }) {
 
 export function HowSection() {
   return (
-    <div className="how-section">
+    <div id="how" className="how-section">
       <h2>How</h2>
       <ul>
         <li>Bikes get a 3-minute "pulse" each hour (like catching a train)</li>
@@ -82,7 +82,7 @@ export function WhySection() {
   const { holland } = NJ_NY
   const busDrop = 1 - HOLLAND_BUS_RIDERS[2024] / HOLLAND_BUS_RIDERS[2019]
   return (
-    <div className="why-section">
+    <div id="why" className="why-section">
       <h2>Why</h2>
       <Stats />
       <ul>

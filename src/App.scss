@@ -394,3 +394,7 @@ h2 {
   transform-origin: 0 0;
   main { max-width: none; padding: 16px 100px 0; }
 }
+
+// `use-prms/sections` focuses the section a deep link lands on (`tabindex="-1"`), so Tab continues from there; a section
+// isn't a control, so no ring (as with a native `#id` jump).
+[data-section-target]:focus { outline: none; }
