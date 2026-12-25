@@ -6,8 +6,7 @@ import type { Clock, ClockState } from './clock'
  * primitives (e.g. `s => Math.floor(s.t)` for a minute readout); object-valued selectors would re-render every tick.
  */
 export function useClock<T = ClockState>(clock: Clock, select?: (s: ClockState) => T): T {
-  return useSyncExternalStore(
-    clock.subscribe,
-    () => (select ? select(clock.getSnapshot()) : clock.getSnapshot() as T),
-  )
+  const get = () => (select ? select(clock.getSnapshot()) : clock.getSnapshot() as T)
+  // Server rendering (the share-image Worker) reads the clock as it stands.
+  return useSyncExternalStore(clock.subscribe, get, get)
 }

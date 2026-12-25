@@ -36,60 +36,6 @@ h2 {
   }
 }
 
-.scene {
-  .dir-label { fill: var(--text); font-weight: bold; }
-  .lane { fill: var(--lane-bg); stroke: var(--tunnel-bg); }
-  .yellow { stroke: var(--double-yellow); stroke-width: 1.5; opacity: .8; }
-  .midpoint { stroke: #fff; stroke-dasharray: 3 3; opacity: .4; }
-  .hill, .lane-label { fill: #fff; opacity: .6; dominant-baseline: central; }
-  .hill { text-anchor: middle; }
-  .pen { fill: var(--pen-stroke); fill-opacity: .18; stroke: var(--pen-stroke); stroke-width: 2; stroke-dasharray: 5 5; }
-  .pen-label { fill: var(--text-secondary); text-anchor: middle; }
-  .place { fill: var(--text-secondary); opacity: .8; }
-  .nj-ny { fill: var(--text-secondary); opacity: .6; font-size: 18px; font-weight: bold; text-anchor: middle; dominant-baseline: central; }
-}
-
-.zone {
-  &.green { fill: var(--green-rect); opacity: .3; }
-  &.red { fill: var(--red-rect); opacity: .3; }
-}
-
-.in-traffic {
-  fill: #ef4444;
-  opacity: .45;
-  pointer-events: none;
-}
-
-.vehicle {
-  text-anchor: middle;
-  dominant-baseline: central;
-  cursor: default;
-}
-
-.readout {
-  fill: var(--text-secondary);
-  font-weight: bold;
-  text-anchor: end;
-  dominant-baseline: central;
-  font-variant-numeric: tabular-nums;
-}
-
-.legend {
-  text { fill: var(--text); }
-  .title { font-weight: bold; font-size: 1.15em; }
-  .glyph { text-anchor: middle; }
-  .lane { fill: var(--lane-bg); }
-}
-
-.clock {
-  .face { fill: var(--bg-surface); stroke: var(--text-secondary); stroke-width: 2; }
-  .tick { stroke: var(--text); }
-  .num { fill: var(--text); font-size: 12px; font-weight: bold; text-anchor: middle; }
-  .hour-hand { stroke: var(--text); stroke-width: 4; stroke-linecap: round; }
-  .minute-hand { stroke: var(--link); stroke-width: 3; stroke-linecap: round; }
-  .hub { fill: var(--text); }
-}
-
 .gear {
   cursor: pointer;
   color: var(--text-muted);

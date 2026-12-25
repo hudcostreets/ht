@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { LookupModal, Omnibar, SequenceModal, ShortcutsModal, useActionPair, useActions } from 'use-kbd'
-import { boolParam, enumParam, floatParam, intParam, type Param, useUrlState } from 'use-prms'
+import { boolParam, useUrlState } from 'use-prms'
 import { AppSpeedDial } from './AppSpeedDial'
 import { clock } from './clock'
 import { Header } from './components/Header'
@@ -15,24 +15,12 @@ import { TipProvider } from './components/Tip'
 import { Viz } from './components/Viz'
 import type { Options, Playback } from './components/Controls'
 import { useClock } from './lib/kine/react'
-import { type Config, DEFAULT_CONFIG, PEN_QUEUES, TRAFFICS } from './model/config'
+import type { Config } from './model/config'
 import { layout } from './model/layout'
 import { Model } from './model/model'
 import { LINKS } from './numbers'
+import { abreastParam, configOf, leadParam, penParam, speedParam, tParam, trafficParam } from './params'
 import './App.scss'
-
-/** `?t=46.5`: present iff paused (deep links show a fixed moment); tenths of a minute. */
-const tParam: Param<number | null> = {
-  encode: t => t === null ? undefined : String(Math.round(t * 10) / 10),
-  decode: s => {
-    const t = s === undefined ? NaN : parseFloat(s)
-    return isNaN(t) ? null : t
-  },
-}
-const speedParam = floatParam({ default: 2.5, encoding: 'string' })
-const penParam = enumParam(DEFAULT_CONFIG.penQueue, PEN_QUEUES)
-const abreastParam = intParam(DEFAULT_CONFIG.abreast)
-const trafficParam = enumParam(DEFAULT_CONFIG.traffic, TRAFFICS)
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -69,12 +57,9 @@ function useOptions(): [Options, Config] {
   const [penQueue, setPenQueue] = useUrlState('pen', penParam)
   const [n, setAbreast] = useUrlState('abreast', abreastParam)
   const [traffic, setTraffic] = useUrlState('traffic', trafficParam)
-  const [lead, setLead] = useUrlState('lead', boolParam)
+  const [lead, setLead] = useUrlState('lead', leadParam)
   const abreast = n === 2 ? 2 : 1
-  const cfg = useMemo(
-    () => ({ ...DEFAULT_CONFIG, penQueue, abreast, traffic, lead }) satisfies Config,
-    [penQueue, abreast, traffic, lead],
-  )
+  const cfg = useMemo(() => configOf({ penQueue, abreast, traffic, lead }), [penQueue, abreast, traffic, lead])
   return [{ penQueue, setPenQueue, abreast, setAbreast, lead, setLead, traffic, setTraffic }, cfg]
 }
 
